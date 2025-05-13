@@ -40,6 +40,8 @@ const TrackingStackNavigator = () => {
         headerShadowVisible: false,
         headerBlurEffect: "light",
         headerTransparent: Platform.OS !== "android",
+        headerBackButtonDisplayMode: "minimal",
+        headerBackButtonMenuEnabled: false,
       }}
     >
       <TrackingStack.Screen
@@ -56,7 +58,6 @@ const TrackingStackNavigator = () => {
         name="UpdateMeasurements"
         component={UpdateMeasurements}
         options={({ navigation }) => ({
-          headerBackTitleVisible: false,
           title: "Update Measurements",
           presentation: "modal",
           headerRight: () => (
@@ -70,7 +71,6 @@ const TrackingStackNavigator = () => {
         name="EntryDetails"
         component={EntryDetails}
         options={{
-          headerBackTitleVisible: false,
           title: "",
           headerTransparent: false,
         }}

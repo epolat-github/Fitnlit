@@ -46,6 +46,8 @@ const WorkoutsStackNavigator = () => {
           backgroundColor: "#fff",
         },
         headerShadowVisible: false,
+        headerBackButtonDisplayMode: "minimal",
+        headerBackButtonMenuEnabled: false,
       }}
     >
       <WorkoutsStack.Screen
@@ -62,7 +64,6 @@ const WorkoutsStackNavigator = () => {
         options={{
           animation: "fade",
           title: "Exercise Details",
-          headerBackTitleVisible: false,
           headerBlurEffect: "light",
           headerTransparent: Platform.OS !== "android",
         }}
@@ -73,7 +74,6 @@ const WorkoutsStackNavigator = () => {
         options={{
           animation: "fade",
           title: "",
-          headerBackTitleVisible: false,
           headerBlurEffect: "light",
           headerTransparent: Platform.OS !== "android",
         }}
@@ -84,7 +84,6 @@ const WorkoutsStackNavigator = () => {
         options={{
           presentation: "modal",
           title: "Exercise List",
-          headerBackTitleVisible: false,
           headerBlurEffect: "light",
           headerTransparent: Platform.OS !== "android",
         }}

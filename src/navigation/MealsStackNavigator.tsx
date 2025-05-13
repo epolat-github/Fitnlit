@@ -67,7 +67,7 @@ const MealsStackNavigator = () => {
         options={{
           presentation: "modal",
           title: "Meal Details",
-          headerBackTitleVisible: false,
+          headerBackButtonDisplayMode: "minimal",
           headerBlurEffect: "light",
           headerTransparent: Platform.OS !== "android",
           headerShown: false,

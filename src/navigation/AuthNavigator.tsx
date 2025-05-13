@@ -51,14 +51,14 @@ const AuthNavigator = () => {
       initialRouteName="Onboarding"
       screenOptions={{
         animation: "fade",
-        customAnimationOnGesture: true,
+        // customAnimationOnGesture: true,
         headerShadowVisible: false,
         contentStyle: {
           backgroundColor: "#fff",
         },
-        headerBackTitleVisible: false,
-        headerTintColor: colors.secondary,
+        headerBackButtonDisplayMode: "minimal",
         headerBackButtonMenuEnabled: false,
+        headerTintColor: colors.secondary,
       }}
     >
       <AuthStack.Screen
@@ -73,7 +73,7 @@ const AuthNavigator = () => {
         component={Login}
         options={{
           title: "",
-          headerBackTitleVisible: false,
+          // headerBackTitleVisible: false,
         }}
       />
       <AuthStack.Screen

@@ -60,7 +60,7 @@ const HomeStackNavigator = () => {
         options={{
           headerShown: false,
           presentation: "formSheet",
-          sheetAllowedDetents: ["0.3", "0.6"],
+          sheetAllowedDetents: [0.3, 0.7],
         }}
       />
     </HomeStack.Navigator>

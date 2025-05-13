@@ -34,14 +34,19 @@ const MainNavigationContainer = () => {
   });
 
   const initApp = useCallback(async () => {
-    // first, wait for the fonts to be loaded
-    if (fontsLoaded) {
-      await dispatch(restoreProfileAction()).unwrap();
+    try {
+      // first, wait for the fonts to be loaded
+      if (fontsLoaded) {
+        await dispatch(restoreProfileAction()).unwrap();
 
-      // TODO find better way
-      setTimeout(() => {
-        SplashScreen.hideAsync();
-      }, 0);
+        // TODO find better way
+        setTimeout(() => {
+          SplashScreen.hideAsync();
+        }, 0);
+      }
+    } catch (err: any) {
+      // TODO logout on 401
+      console.log(err);
     }
   }, [dispatch, fontsLoaded]);
 

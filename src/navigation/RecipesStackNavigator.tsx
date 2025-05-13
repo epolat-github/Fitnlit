@@ -47,7 +47,7 @@ const RecipesStackNavigator = () => {
         headerTitleStyle: {
           color: "#000",
         },
-        headerBackTitleVisible: false,
+        headerBackButtonDisplayMode: "minimal",
         headerRight: ({ tintColor }) => (
           <Pressable onPress={navigation.getParent()?.goBack}>
             <Feather name="x" color={tintColor || "#000"} size={24} />
@@ -74,7 +74,6 @@ const RecipesStackNavigator = () => {
         component={MealDetails}
         options={{
           title: "Meal Details",
-          headerBackTitleVisible: false,
           headerBlurEffect: "light",
           headerTransparent: Platform.OS !== "android",
           headerShown: false,

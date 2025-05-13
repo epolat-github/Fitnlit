@@ -40,7 +40,7 @@ const ProgramsStackNavigator = () => {
           backgroundColor: "#fff",
         },
         headerShadowVisible: false,
-        headerBackTitleVisible: false,
+        headerBackButtonDisplayMode: "minimal",
         headerTintColor: colors.primary,
         headerTitleStyle: {
           color: "#000",
