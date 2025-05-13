@@ -1,15 +1,13 @@
 import { useNavigation } from "@react-navigation/native";
 import { useEffect } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 
-import Button from "../../../components/Button";
 import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
 import ActiveProgramCard from "../../../components/Home/ActiveProgramCard";
 import GoalTrackingSection from "../../../components/Home/GoalTrackingSection";
 import NumberOverviewSection from "../../../components/Home/NumberOverviewSection";
 import NutritionGoalsSection from "../../../components/NutritionGoalsSection";
 import { useAppSelector } from "../../../hooks/useAppSelector";
-import { NUTRITION_GOALS_DATA } from "../../../mockupData";
 import { HomeStackNavigationType } from "../../../navigation/HomeStackNavigator";
 import { selectProfile } from "../../../slices/authSlice";
 import { spacing } from "../../../theme";
@@ -41,10 +39,9 @@ const Home = () => {
     >
       <FocusAwareStatusBar style="dark" />
       <NumberOverviewSection />
-      <ActiveProgramCard onChangePress={navigateToProgramSelector} />
-      <Button
-        text="Programs"
-        onPress={() => navigation.navigate("ProgramsStack")}
+      <ActiveProgramCard
+        onChangePress={navigateToProgramSelector}
+        name="Glute Burning Heavy Workout"
       />
 
       {/* Nutrition Goals Section */}
