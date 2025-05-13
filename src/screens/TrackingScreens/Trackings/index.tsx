@@ -2,7 +2,7 @@ import { AntDesign } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
 import moment from "moment";
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Dimensions,
   Pressable,
@@ -16,8 +16,16 @@ import { Circle, Svg } from "react-native-svg";
 
 import Button from "../../../components/Button";
 import ValuesSection from "../../../components/Trackings/ValuesSection";
+import { useSnackbarContext } from "../../../context/SnackbarContext";
+import { useAppDispatch } from "../../../hooks/useAppDispatch";
+import { useAppSelector } from "../../../hooks/useAppSelector";
 import { TrackingStackNavigationType } from "../../../navigation/TrackingStackNavigator";
+import {
+  getTrackingsAction,
+  selectTrackings,
+} from "../../../slices/trackingsSlice";
 import { spacing } from "../../../theme";
+import { formatEntryDate, formatStatValue } from "../../../utils/tracking";
 
 const MY_STATS = [
   {
@@ -137,9 +145,71 @@ const Trackings = () => {
   // const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80];
   const navigation = useNavigation<TrackingStackNavigationType<"Trackings">>();
 
+  const { showSnackbar } = useSnackbarContext();
+
+  const dispatch = useAppDispatch();
+  const trackings = useAppSelector(selectTrackings);
+
   const [selectedTab, setSelectedTab] = useState<"MY_STATS" | "MY_ENTRIES">(
     "MY_STATS",
   );
+
+  const myStats = useMemo(() => {
+    if (!trackings) return [];
+
+    const { summary } = trackings;
+
+    return [
+      {
+        name: "Başlangıç Kilosu",
+        value: formatStatValue("kg", 90),
+      },
+      {
+        name: "Kilo Farkı",
+        value: formatStatValue("kg", 0),
+      },
+      {
+        name: "Başlangıç Göğüs",
+        value: formatStatValue("cm", 0),
+      },
+      {
+        name: "Göğüs Farkı",
+        value: formatStatValue("cm", 0),
+      },
+      {
+        name: "Başlangıç Beli",
+        value: formatStatValue("cm", 0),
+      },
+      {
+        name: "Bel Farkı",
+        value: formatStatValue("cm", 0),
+      },
+      {
+        name: "Başlangıç Kalçası",
+        value: formatStatValue("cm", 0),
+      },
+      {
+        name: "Kalça Farkı",
+        value: formatStatValue("cm", 0),
+      },
+      {
+        name: "Başlangıç Kolu",
+        value: formatStatValue("cm", 0),
+      },
+      {
+        name: "Kol Farkı",
+        value: formatStatValue("cm", 0),
+      },
+      {
+        name: "Başlangıç Baldırı",
+        value: formatStatValue("cm", 0),
+      },
+      {
+        name: "Baldır Farkı",
+        value: formatStatValue("cm", 0),
+      },
+    ];
+  }, [trackings]);
 
   const contentInset = { top: 20, bottom: 20, left: 20, right: 20 };
 
@@ -160,15 +230,33 @@ const Trackings = () => {
     },
   ];
 
-  const navigateToEntryDetails = (entryId: string) => {
+  const getTrackingsHandler = useCallback(async () => {
+    try {
+      await dispatch(getTrackingsAction()).unwrap();
+    } catch (err: any) {
+      showSnackbar(err?.message, {
+        variant: "error",
+      });
+    }
+  }, [dispatch, showSnackbar]);
+
+  useEffect(() => {
+    getTrackingsHandler();
+  }, [getTrackingsHandler]);
+
+  console.log(trackings);
+
+  const navigateToEntryDetails = (entryDate: string) => {
     navigation.navigate("EntryDetails", {
-      entryId,
+      entryDate,
     });
   };
 
   const navigateToUpdateMeasurements = () => {
     navigation.navigate("UpdateMeasurements");
   };
+
+  if (!trackings) return null;
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="always">
@@ -267,7 +355,7 @@ const Trackings = () => {
           }}
         >
           {/* Values Section */}
-          <ValuesSection />
+          {/* <ValuesSection values={trackings.summary} /> */}
 
           <Button
             text="Update my Measurements"
@@ -315,7 +403,7 @@ const Trackings = () => {
             </View>
 
             {selectedTab === "MY_STATS" &&
-              MY_STATS.map((stat) => (
+              myStats.map((stat) => (
                 <View
                   key={stat.name}
                   style={{
@@ -331,10 +419,10 @@ const Trackings = () => {
               ))}
 
             {selectedTab === "MY_ENTRIES" &&
-              MY_ENTRIES.map((entry, index) => (
+              trackings.allEntries.map((entry, index) => (
                 <Pressable
-                  key={entry.id}
-                  onPress={() => navigateToEntryDetails(entry.id)}
+                  key={`entry-${index}`}
+                  onPress={() => navigateToEntryDetails(entry.date)}
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
@@ -359,8 +447,10 @@ const Trackings = () => {
                         alignItems: "center",
                       }}
                     >
-                      <Text style={{ fontSize: 16 }}>{entry.weight}</Text>
-                      {index === 0 && (
+                      <Text style={{ fontSize: 16 }}>
+                        {formatStatValue("kg", Number(entry.weight))}
+                      </Text>
+                      {index === trackings.allEntries.length - 1 && (
                         <View
                           style={{
                             backgroundColor: "#C4D6B0",
@@ -372,7 +462,9 @@ const Trackings = () => {
                         </View>
                       )}
                     </View>
-                    <Text style={{ color: "gray" }}>{entry.date}</Text>
+                    <Text style={{ color: "gray" }}>
+                      {formatEntryDate(entry.date)}
+                    </Text>
                   </View>
 
                   <AntDesign name="caretright" size={18} color="lightgray" />

@@ -14,7 +14,7 @@ import { colors } from "../theme";
 export type TrackingStackParamList = {
   Trackings: undefined;
   EntryDetails: {
-    entryId: string;
+    entryDate: string;
   };
   UpdateMeasurements: undefined;
 };

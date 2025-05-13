@@ -7,7 +7,14 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import Button from "../../../components/Button";
 import TextInput from "../../../components/TextInput";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
+import { useAppDispatch } from "../../../hooks/useAppDispatch";
+import { addNewTrackingEntryAction } from "../../../slices/trackingsSlice";
 import { spacing } from "../../../theme";
+import {
+  MEASUREMENT_TYPES,
+  NewEntryBody,
+  NewEntryTracking,
+} from "../../../types/trackings.type";
 import { toFirstLetterCapital } from "../../../utils/text";
 
 const VALUE_LIST: MeasurementType[] = [
@@ -24,6 +31,7 @@ type MeasurementType = "weight" | "chest" | "waist" | "hips" | "arm" | "thigh";
 const UpdateMeasurements = () => {
   const { showSnackbar } = useSnackbarContext();
   const navigation = useNavigation();
+  const dispatch = useAppDispatch();
 
   const [updateMeasurementData, setUpdateMeasurementData] = useState<{
     weight?: string;
@@ -50,8 +58,7 @@ const UpdateMeasurements = () => {
 
   const pickPhoto = async (type: "front" | "side" | "back") => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
+      mediaTypes: "images",
       aspect: [4, 3],
       quality: 0.5,
       allowsMultipleSelection: false,
@@ -67,18 +74,95 @@ const UpdateMeasurements = () => {
     }
   };
 
-  const updateProgressHandler = async () => {
-    setIsLoading(true);
+  const addNewTrackingEntryHandler = async () => {
+    try {
+      setIsLoading(true);
 
-    setTimeout(() => {
-      showSnackbar("Progress is updated", {
+      const { chest, arm, hips, thigh, waist, weight } = updateMeasurementData;
+
+      const trackings: NewEntryTracking[] = [];
+
+      if (chest) {
+        trackings.push({
+          type: MEASUREMENT_TYPES.CHEST,
+          value: chest,
+        });
+      }
+
+      if (arm) {
+        trackings.push({
+          type: MEASUREMENT_TYPES.ARM,
+          value: arm,
+        });
+      }
+
+      if (hips) {
+        trackings.push({
+          type: MEASUREMENT_TYPES.HIPS,
+          value: hips,
+        });
+      }
+      if (thigh) {
+        trackings.push({
+          type: MEASUREMENT_TYPES.TIGHT,
+          value: thigh,
+        });
+      }
+      if (waist) {
+        trackings.push({
+          type: MEASUREMENT_TYPES.WAIST,
+          value: waist,
+        });
+      }
+      if (weight) {
+        trackings.push({
+          type: MEASUREMENT_TYPES.WEIGHT,
+          value: weight,
+        });
+      }
+
+      const { front, back, side } = images;
+
+      if (front?.base64) {
+        trackings.push({
+          type: MEASUREMENT_TYPES.FRONT,
+          value: front.base64,
+        });
+      }
+
+      if (back?.base64) {
+        trackings.push({
+          type: MEASUREMENT_TYPES.BACK,
+          value: back.base64,
+        });
+      }
+
+      if (side?.base64) {
+        trackings.push({
+          type: MEASUREMENT_TYPES.SIDE,
+          value: side.base64,
+        });
+      }
+
+      await dispatch(
+        addNewTrackingEntryAction({
+          trackings,
+        }),
+      ).unwrap();
+
+      showSnackbar("Ölçüleriniz başarıyla eklendi", {
         variant: "success",
       });
 
       navigation.goBack();
 
       setIsLoading(false);
-    }, 1000);
+    } catch (err: any) {
+      showSnackbar(err?.message, {
+        variant: "error",
+      });
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -162,7 +246,7 @@ const UpdateMeasurements = () => {
         <Button
           text="Update Progress"
           isLoading={isLoading}
-          onPress={updateProgressHandler}
+          onPress={addNewTrackingEntryHandler}
         />
       </View>
     </ScrollView>

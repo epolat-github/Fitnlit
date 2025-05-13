@@ -1,13 +1,24 @@
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { Image } from "expo-image";
 import moment from "moment";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import ValuesSection from "../../../components/Trackings/ValuesSection";
-import { TrackingStackNavigationType } from "../../../navigation/TrackingStackNavigator";
+import { useSnackbarContext } from "../../../context/SnackbarContext";
+import useToken from "../../../hooks/useToken";
+import {
+  TrackingStackNavigationRouteProp,
+  TrackingStackNavigationType,
+} from "../../../navigation/TrackingStackNavigator";
+import { getEntryDetailsByDate } from "../../../services/trackings.service";
 import { spacing } from "../../../theme";
+import {
+  MEASUREMENT_TYPES,
+  type EntryDetails as EntryDetailsType,
+} from "../../../types/trackings.type";
 import { toFirstLetterCapital } from "../../../utils/text";
+import { formatEntryDate } from "../../../utils/tracking";
 
 const ENTRY_DETAIL = {
   id: "052864e8-ac5a-4c28-8c51-76c42e62cdcc",
@@ -40,12 +51,66 @@ const ENTRY_DETAIL = {
 const EntryDetails = () => {
   const navigation =
     useNavigation<TrackingStackNavigationType<"EntryDetails">>();
+  const route = useRoute<TrackingStackNavigationRouteProp<"EntryDetails">>();
+
+  const token = useToken();
+  const { showSnackbar } = useSnackbarContext();
+
+  const { entryDate } = route.params;
+
+  const [entryDetails, setEntryDetails] = useState<EntryDetailsType>();
 
   useEffect(() => {
     navigation.setOptions({
-      title: moment(ENTRY_DETAIL.date, "DD/MM/YYYY").format("dddd Do MMM"),
+      title: formatEntryDate(entryDate),
     });
-  }, [navigation]);
+  }, [entryDate, navigation]);
+
+  const getEntryDetailsByDateHandler = useCallback(async () => {
+    try {
+      if (!token) return;
+
+      const details = await getEntryDetailsByDate(entryDate, token);
+
+      setEntryDetails(details);
+    } catch (err: any) {
+      showSnackbar(err?.message, {
+        variant: "error",
+      });
+    }
+  }, [entryDate, showSnackbar, token]);
+
+  useEffect(() => {
+    getEntryDetailsByDateHandler();
+  }, [getEntryDetailsByDateHandler]);
+
+  const entryDetailImages = [
+    {
+      name: "Önden Poz",
+      base64:
+        entryDetails?.trackingMetaResponseDTOs.find(
+          (item) => item.type === MEASUREMENT_TYPES.FRONT,
+        )?.value || "",
+    },
+    {
+      name: "Yandan Poz",
+      base64:
+        entryDetails?.trackingMetaResponseDTOs.find(
+          (item) => item.type === MEASUREMENT_TYPES.SIDE,
+        )?.value || "",
+    },
+    {
+      name: "Arkadan Poz",
+      base64:
+        entryDetails?.trackingMetaResponseDTOs.find(
+          (item) => item.type === MEASUREMENT_TYPES.BACK,
+        )?.value || "",
+    },
+  ];
+
+  console.log(entryDetailImages);
+
+  if (!entryDetails) return null;
 
   return (
     <View
@@ -64,7 +129,7 @@ const EntryDetails = () => {
         snapToAlignment="center"
         snapToInterval={300}
       >
-        {ENTRY_DETAIL.images.map((image, index) => (
+        {entryDetailImages.map((image, index) => (
           <View
             key={`image-${index}`}
             style={{
@@ -75,7 +140,7 @@ const EntryDetails = () => {
               paddingHorizontal: spacing.medium,
             }}
           >
-            {!image.image && (
+            {!image.base64 && (
               <View
                 style={{
                   flex: 1,
@@ -89,9 +154,11 @@ const EntryDetails = () => {
               </View>
             )}
 
-            {image.image && (
+            {image.base64 && (
               <Image
-                source={image.image}
+                source={{
+                  uri: `data:image/jpeg;base64,${image.base64}`,
+                }}
                 contentFit="cover"
                 style={{
                   flex: 1,
@@ -107,7 +174,7 @@ const EntryDetails = () => {
         ))}
       </ScrollView>
 
-      <ValuesSection />
+      <ValuesSection values={entryDetails.trackingMetaResponseDTOs} />
     </View>
   );
 };
