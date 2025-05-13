@@ -4,7 +4,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 
 import Button from "../../../components/Button";
 import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
-import ActiveWorkoutCard from "../../../components/Home/ActiveWorkoutCard";
+import ActiveProgramCard from "../../../components/Home/ActiveProgramCard";
 import GoalTrackingSection from "../../../components/Home/GoalTrackingSection";
 import NumberOverviewSection from "../../../components/Home/NumberOverviewSection";
 import NutritionGoalsSection from "../../../components/NutritionGoalsSection";
@@ -29,6 +29,10 @@ const Home = () => {
     navigation.setOptions({ title: `Hello, ${firstName}` });
   }, [navigation, user]);
 
+  const navigateToProgramSelector = () => {
+    navigation.navigate("ProgramSelector");
+  };
+
   return (
     <ScrollView
       contentContainerStyle={{
@@ -37,7 +41,7 @@ const Home = () => {
     >
       <FocusAwareStatusBar style="dark" />
       <NumberOverviewSection />
-      <ActiveWorkoutCard />
+      <ActiveProgramCard onChangePress={navigateToProgramSelector} />
       <Button
         text="Programs"
         onPress={() => navigation.navigate("ProgramsStack")}

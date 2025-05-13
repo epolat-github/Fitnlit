@@ -8,11 +8,13 @@ import PreferencesStackNavigator from "./PreferencesStackNavigator";
 import ProgramsStackNavigator from "./ProgramsStackNavigator";
 import HomeHeader from "../components/HomeHeader";
 import Home from "../screens/HomeScreens/Home";
+import ProgramSelector from "../screens/HomeScreens/ProgramSelector";
 
 export type HomeStackParamList = {
   Home: undefined;
   PreferencesStack: undefined;
   ProgramsStack: undefined;
+  ProgramSelector: undefined;
 };
 
 export type HomeStackNavigationType<T extends keyof HomeStackParamList> =
@@ -50,6 +52,15 @@ const HomeStackNavigator = () => {
         options={{
           headerShown: false,
           presentation: "modal",
+        }}
+      />
+      <HomeStack.Screen
+        name="ProgramSelector"
+        component={ProgramSelector}
+        options={{
+          headerShown: false,
+          presentation: "formSheet",
+          sheetAllowedDetents: ["0.3", "0.6"],
         }}
       />
     </HomeStack.Navigator>

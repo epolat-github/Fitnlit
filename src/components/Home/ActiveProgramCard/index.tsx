@@ -6,12 +6,14 @@ import { TabNavigatorNavigationType } from "../../../navigation/TabNavigator";
 import { colors, spacing } from "../../../theme";
 import Button from "../../Button";
 
-const ActiveWorkoutCard = () => {
-  const navigation = useNavigation<TabNavigatorNavigationType<"HomeStack">>();
+interface ActiveProgramCardProps {
+  onChangePress: () => void;
+}
 
-  const navigateToWorkouts = () => {
-    navigation.jumpTo("WorkoutsStack");
-  };
+const ActiveProgramCard: React.FC<ActiveProgramCardProps> = ({
+  onChangePress,
+}) => {
+  const navigation = useNavigation<TabNavigatorNavigationType<"HomeStack">>();
 
   return (
     <View
@@ -54,8 +56,8 @@ const ActiveWorkoutCard = () => {
       </Text>
 
       <Button
-        onPress={navigateToWorkouts}
-        text="Continue"
+        onPress={onChangePress}
+        text="Change"
         containerStyle={{
           backgroundColor: "#fff",
           width: 100,
@@ -70,4 +72,4 @@ const ActiveWorkoutCard = () => {
   );
 };
 
-export default ActiveWorkoutCard;
+export default ActiveProgramCard;
