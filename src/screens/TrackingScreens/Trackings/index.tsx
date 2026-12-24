@@ -25,6 +25,10 @@ import {
   selectTrackings,
 } from "../../../slices/trackingsSlice";
 import { spacing } from "../../../theme";
+import {
+  EntryDetailSingleValue,
+  MEASUREMENT_TYPES,
+} from "../../../types/trackings.type";
 import { formatEntryDate, formatStatValue } from "../../../utils/tracking";
 
 const MY_STATS = [
@@ -258,6 +262,38 @@ const Trackings = () => {
 
   if (!trackings) return null;
 
+  const valuesData: EntryDetailSingleValue[] = [
+    {
+      type: MEASUREMENT_TYPES.ARM,
+      value: trackings.graphData[trackings.graphData.length - 1].ARM.toString(),
+    },
+    {
+      type: MEASUREMENT_TYPES.CHEST,
+      value:
+        trackings.graphData[trackings.graphData.length - 1].CHEST.toString(),
+    },
+    {
+      type: MEASUREMENT_TYPES.HIPS,
+      value:
+        trackings.graphData[trackings.graphData.length - 1].HIPS.toString(),
+    },
+    {
+      type: MEASUREMENT_TYPES.TIGHT,
+      value:
+        trackings.graphData[trackings.graphData.length - 1].TIGHT.toString(),
+    },
+    {
+      type: MEASUREMENT_TYPES.WAIST,
+      value:
+        trackings.graphData[trackings.graphData.length - 1].WAIST.toString(),
+    },
+    {
+      type: MEASUREMENT_TYPES.WEIGHT,
+      value:
+        trackings.graphData[trackings.graphData.length - 1].WEIGHT.toString(),
+    },
+  ];
+
   return (
     <ScrollView contentInsetAdjustmentBehavior="always">
       <StatusBar style="light" />
@@ -290,19 +326,21 @@ const Trackings = () => {
           /> */}
           <NewLineChart
             data={{
-              labels: ["Entry 1", "Entry 2", "Entry 3", "Entry 4", "Entry 5"],
+              labels: trackings.graphData.map(
+                (data) => `Girdi ${data.EntryNumber}`,
+              ),
               datasets: [
                 {
-                  data: [40, 50, 60, 40, 55],
+                  data: trackings.graphData.map((data) => data.CHEST),
                   // strokeWidth: 3,
                   color: (opacity = 1) => `rgba(97, 170, 181, ${opacity})`,
                 },
                 {
-                  data: [30, 80, 25, 25, 35],
+                  data: trackings.graphData.map((data) => data.WEIGHT),
                   color: (opacity = 1) => `rgba(105, 23, 131, ${opacity})`,
                 },
                 {
-                  data: [15, 40, 75, 80, 68],
+                  data: trackings.graphData.map((data) => data.HIPS),
                   color: (opacity = 1) => `rgba(6, 109, 166, ${opacity})`,
                 },
               ],
@@ -355,10 +393,10 @@ const Trackings = () => {
           }}
         >
           {/* Values Section */}
-          {/* <ValuesSection values={trackings.summary} /> */}
+          <ValuesSection values={valuesData} />
 
           <Button
-            text="Update my Measurements"
+            text="Ölçülerimi Güncelle"
             onPress={navigateToUpdateMeasurements}
           />
 
@@ -385,7 +423,7 @@ const Trackings = () => {
                   alignItems: "center",
                 }}
               >
-                <Text>My Stats</Text>
+                <Text>Ölçülerim</Text>
               </Pressable>
               <Pressable
                 onPress={() => setSelectedTab("MY_ENTRIES")}
@@ -398,7 +436,7 @@ const Trackings = () => {
                   alignItems: "center",
                 }}
               >
-                <Text>My Entries</Text>
+                <Text>Girdilerim</Text>
               </Pressable>
             </View>
 
@@ -454,11 +492,11 @@ const Trackings = () => {
                         <View
                           style={{
                             backgroundColor: "#C4D6B0",
-                            padding: spacing.tiny,
+                            padding: spacing.small,
                             borderRadius: spacing.medium,
                           }}
                         >
-                          <Text style={{ fontSize: 10 }}>Onboarding</Text>
+                          <Text style={{ fontSize: 12 }}>İlk girdi</Text>
                         </View>
                       )}
                     </View>

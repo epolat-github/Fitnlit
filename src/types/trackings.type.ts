@@ -5,7 +5,7 @@ interface GraphDataEntry {
   TIGHT: number;
   WAIST: number;
   WEIGHT: number;
-  entryNumber: number;
+  EntryNumber: number;
 }
 
 export interface Trackings {
