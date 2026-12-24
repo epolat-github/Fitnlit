@@ -12,35 +12,42 @@ import { addNewTrackingEntryAction } from "../../../slices/trackingsSlice";
 import { spacing } from "../../../theme";
 import {
   MEASUREMENT_TYPES,
-  NewEntryBody,
   NewEntryTracking,
 } from "../../../types/trackings.type";
-import { toFirstLetterCapital } from "../../../utils/text";
-
-const VALUE_LIST: MeasurementType[] = [
-  "weight",
-  "chest",
-  "waist",
-  "hips",
-  "arm",
-  "thigh",
-];
+import { parseMeasurement } from "../../../utils/tracking";
 
 type MeasurementType = "weight" | "chest" | "waist" | "hips" | "arm" | "thigh";
+
+const MEASUREMENTS: {
+  name: MeasurementType;
+  type: MEASUREMENT_TYPES;
+  label: string;
+}[] = [
+  { name: "weight", type: MEASUREMENT_TYPES.WEIGHT, label: "Kilo (kg)" },
+  { name: "chest", type: MEASUREMENT_TYPES.CHEST, label: "Göğüs (cm)" },
+  { name: "waist", type: MEASUREMENT_TYPES.WAIST, label: "Bel (cm)" },
+  { name: "hips", type: MEASUREMENT_TYPES.HIPS, label: "Kalça (cm)" },
+  { name: "arm", type: MEASUREMENT_TYPES.ARM, label: "Kol (cm)" },
+  { name: "thigh", type: MEASUREMENT_TYPES.TIGHT, label: "Baldır (cm)" },
+];
+
+const PHOTOS = [
+  { name: "front", type: MEASUREMENT_TYPES.FRONT, label: "Önden" },
+  { name: "side", type: MEASUREMENT_TYPES.SIDE, label: "Yandan" },
+  { name: "back", type: MEASUREMENT_TYPES.BACK, label: "Arkadan" },
+] as const;
+
+const isValidMeasurement = (value: string) =>
+  (parseMeasurement(value) ?? 0) > 0;
 
 const UpdateMeasurements = () => {
   const { showSnackbar } = useSnackbarContext();
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
 
-  const [updateMeasurementData, setUpdateMeasurementData] = useState<{
-    weight?: string;
-    chest?: string;
-    waist?: string;
-    hips?: string;
-    arm?: string;
-    thigh?: string;
-  }>({});
+  const [values, setValues] = useState<
+    Partial<Record<MeasurementType, string>>
+  >({});
 
   const [images, setImages] = useState<
     Record<"front" | "side" | "back", ImagePicker.ImagePickerAsset | undefined>
@@ -48,13 +55,15 @@ const UpdateMeasurements = () => {
 
   const [isLoading, setIsLoading] = useState(false);
 
-  const changeValues = (value: string, target: MeasurementType) => {
-    setUpdateMeasurementData((prev) => {
-      const newPrev = { ...prev };
-      newPrev[target] = value;
-      return newPrev;
-    });
-  };
+  const changeValue = (name: MeasurementType, value: string) =>
+    setValues((prev) => ({ ...prev, [name]: value }));
+
+  const filledValues = Object.values(values).filter((value) => value.trim());
+  const hasPhoto = Object.values(images).some(Boolean);
+
+  const canSave =
+    (filledValues.length > 0 || hasPhoto) &&
+    filledValues.every(isValidMeasurement);
 
   const pickPhoto = async (type: "front" | "side" | "back") => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -78,70 +87,19 @@ const UpdateMeasurements = () => {
     try {
       setIsLoading(true);
 
-      const { chest, arm, hips, thigh, waist, weight } = updateMeasurementData;
-
       const trackings: NewEntryTracking[] = [];
 
-      if (chest) {
-        trackings.push({
-          type: MEASUREMENT_TYPES.CHEST,
-          value: chest,
-        });
+      for (const { name, type } of MEASUREMENTS) {
+        const value = parseMeasurement(values[name]?.trim());
+
+        // the API expects a dot as the decimal separator
+        if (value) trackings.push({ type, value: String(value) });
       }
 
-      if (arm) {
-        trackings.push({
-          type: MEASUREMENT_TYPES.ARM,
-          value: arm,
-        });
-      }
+      for (const { name, type } of PHOTOS) {
+        const base64 = images[name]?.base64;
 
-      if (hips) {
-        trackings.push({
-          type: MEASUREMENT_TYPES.HIPS,
-          value: hips,
-        });
-      }
-      if (thigh) {
-        trackings.push({
-          type: MEASUREMENT_TYPES.TIGHT,
-          value: thigh,
-        });
-      }
-      if (waist) {
-        trackings.push({
-          type: MEASUREMENT_TYPES.WAIST,
-          value: waist,
-        });
-      }
-      if (weight) {
-        trackings.push({
-          type: MEASUREMENT_TYPES.WEIGHT,
-          value: weight,
-        });
-      }
-
-      const { front, back, side } = images;
-
-      if (front?.base64) {
-        trackings.push({
-          type: MEASUREMENT_TYPES.FRONT,
-          value: front.base64,
-        });
-      }
-
-      if (back?.base64) {
-        trackings.push({
-          type: MEASUREMENT_TYPES.BACK,
-          value: back.base64,
-        });
-      }
-
-      if (side?.base64) {
-        trackings.push({
-          type: MEASUREMENT_TYPES.SIDE,
-          value: side.base64,
-        });
+        if (base64) trackings.push({ type, value: base64 });
       }
 
       await dispatch(
@@ -166,7 +124,11 @@ const UpdateMeasurements = () => {
   };
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="always">
+    <ScrollView
+      contentInsetAdjustmentBehavior="always"
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+    >
       <View
         style={{
           paddingVertical: spacing.medium,
@@ -179,15 +141,25 @@ const UpdateMeasurements = () => {
             gap: spacing.medium,
           }}
         >
-          {VALUE_LIST.map((value) => (
-            <TextInput
-              key={value}
-              placeholder={toFirstLetterCapital(value)}
-              onChangeText={(text) => changeValues(text, value)}
-              value={updateMeasurementData?.[value]}
-              keyboardType="number-pad"
-            />
-          ))}
+          {MEASUREMENTS.map(({ name, label }) => {
+            const value = values[name] ?? "";
+
+            return (
+              <TextInput
+                key={name}
+                placeholder={label}
+                onChangeText={(text) => changeValue(name, text)}
+                value={value}
+                keyboardType="decimal-pad"
+                maxLength={6}
+                error={
+                  value.trim() && !isValidMeasurement(value)
+                    ? "Lütfen geçerli bir sayı girin"
+                    : undefined
+                }
+              />
+            );
+          })}
         </View>
 
         <View style={{ gap: spacing.medium }}>
@@ -203,16 +175,16 @@ const UpdateMeasurements = () => {
           <View
             style={{ flexDirection: "row", justifyContent: "space-around" }}
           >
-            {(["front", "side", "back"] as const).map((type) => (
+            {PHOTOS.map(({ name, label }) => (
               <View
-                key={type}
+                key={name}
                 style={{
                   flex: 0.3,
                   gap: spacing.small,
                 }}
               >
                 <Pressable
-                  onPress={() => pickPhoto(type)}
+                  onPress={() => pickPhoto(name)}
                   style={{
                     height: 150,
                   }}
@@ -225,9 +197,9 @@ const UpdateMeasurements = () => {
                       overflow: "hidden",
                     }}
                   >
-                    {images[type] && (
+                    {images[name] && (
                       <Image
-                        source={{ uri: images[type]?.uri }}
+                        source={{ uri: images[name]?.uri }}
                         style={{
                           flex: 1,
                         }}
@@ -235,9 +207,7 @@ const UpdateMeasurements = () => {
                     )}
                   </View>
                 </Pressable>
-                <Text style={{ textAlign: "center" }}>
-                  {toFirstLetterCapital(type)}
-                </Text>
+                <Text style={{ textAlign: "center" }}>{label}</Text>
               </View>
             ))}
           </View>
@@ -246,6 +216,7 @@ const UpdateMeasurements = () => {
         <Button
           text="İlerlemeyi Kaydet"
           isLoading={isLoading}
+          disabled={!canSave}
           onPress={addNewTrackingEntryHandler}
         />
       </View>

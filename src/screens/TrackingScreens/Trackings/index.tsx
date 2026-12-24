@@ -1,9 +1,9 @@
 import { AntDesign } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
-import moment from "moment";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   Dimensions,
   Pressable,
   ScrollView,
@@ -11,10 +11,11 @@ import {
   Text,
   View,
 } from "react-native";
-import { LineChart as NewLineChart } from "react-native-chart-kit";
-import { Circle, Svg } from "react-native-svg";
+import { LineChart } from "react-native-chart-kit";
 
 import Button from "../../../components/Button";
+import SegmentedControl from "../../../components/SegmentedControl";
+import EmptyTrackings from "../../../components/Trackings/EmptyTrackings";
 import ValuesSection from "../../../components/Trackings/ValuesSection";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
 import { useAppDispatch } from "../../../hooks/useAppDispatch";
@@ -28,125 +29,73 @@ import { spacing } from "../../../theme";
 import {
   EntryDetailSingleValue,
   MEASUREMENT_TYPES,
+  MeasurementKey,
 } from "../../../types/trackings.type";
-import { formatEntryDate, formatStatValue } from "../../../utils/tracking";
+import {
+  formatDifference,
+  formatEntryDate,
+  formatStatValue,
+  getChartValues,
+  MeasurementUnit,
+} from "../../../utils/tracking";
 
-const MY_STATS = [
+const MEASUREMENTS: {
+  key: MeasurementKey;
+  type: MEASUREMENT_TYPES;
+  unit: MeasurementUnit;
+  startLabel: string;
+  differenceLabel: string;
+  /** Only the measurements with a color are drawn on the chart. */
+  chartColor?: string;
+}[] = [
   {
-    name: "Start Weight",
-    value: "90 KG",
+    key: "WEIGHT",
+    type: MEASUREMENT_TYPES.WEIGHT,
+    unit: "kg",
+    startLabel: "Başlangıç Kilosu",
+    differenceLabel: "Kilo Farkı",
+    chartColor: "131, 162, 107",
   },
   {
-    name: "Weight Difference",
-    value: "0 KG",
+    key: "CHEST",
+    type: MEASUREMENT_TYPES.CHEST,
+    unit: "cm",
+    startLabel: "Başlangıç Göğüs",
+    differenceLabel: "Göğüs Farkı",
+    chartColor: "97, 170, 181",
   },
   {
-    name: "Start Chest",
-    value: "0 CM",
+    key: "WAIST",
+    type: MEASUREMENT_TYPES.WAIST,
+    unit: "cm",
+    startLabel: "Başlangıç Beli",
+    differenceLabel: "Bel Farkı",
   },
   {
-    name: "Chest Difference",
-    value: "0 CM",
+    key: "HIPS",
+    type: MEASUREMENT_TYPES.HIPS,
+    unit: "cm",
+    startLabel: "Başlangıç Kalçası",
+    differenceLabel: "Kalça Farkı",
+    chartColor: "6, 109, 166",
   },
   {
-    name: "Start Waist",
-    value: "0 CM",
+    key: "ARM",
+    type: MEASUREMENT_TYPES.ARM,
+    unit: "cm",
+    startLabel: "Başlangıç Kolu",
+    differenceLabel: "Kol Farkı",
   },
   {
-    name: "Waist Difference",
-    value: "0 CM",
-  },
-  {
-    name: "Start Hips",
-    value: "0 CM",
-  },
-  {
-    name: "Hips Difference",
-    value: "0 CM",
-  },
-  {
-    name: "Start Arm",
-    value: "0 CM",
-  },
-  {
-    name: "Arm Difference",
-    value: "0 CM",
-  },
-  {
-    name: "Start Thigh",
-    value: "0 CM",
-  },
-  {
-    name: "Thigh Difference",
-    value: "0 CM",
+    key: "TIGHT",
+    type: MEASUREMENT_TYPES.TIGHT,
+    unit: "cm",
+    startLabel: "Başlangıç Baldırı",
+    differenceLabel: "Baldır Farkı",
   },
 ];
-
-const MY_ENTRIES = [
-  {
-    id: "052864e8-ac5a-4c28-8c51-76c42e62cccc",
-    weight: "90 kg",
-    date: moment("04/01/2024", "DD/MM/YYYY").format("Do MMM"),
-  },
-  {
-    id: "052864e8-ac5a-4c28-8c51-76c42e62cdcc",
-    weight: "85 kg",
-    date: moment("08/01/2024", "DD/MM/YYYY").format("Do MMM"),
-  },
-  {
-    id: "052864e8-ac5a-4c28-8c51-76d42e62cdcc",
-    weight: "83 kg",
-    date: moment("10/01/2024", "DD/MM/YYYY").format("Do MMM"),
-  },
-];
-
-interface DecoratorProps {
-  x: any;
-  y: any;
-  combinedData: {
-    data: number[];
-    svg: {
-      stroke: string;
-      strokeWidth: number;
-    };
-  }[];
-}
-
-const min = 1;
-const max = 10000000;
-
-const uniqueKey = (index: number): number => {
-  return Math.floor(Math.random() * (max - min + 1)) + min + index;
-};
-
-export const MultipleLinesChartDecorator = (props: Partial<DecoratorProps>) => {
-  const { x, y, combinedData } = props as DecoratorProps;
-
-  return (
-    <>
-      {combinedData?.map((item, index) => {
-        return (
-          <Svg key={uniqueKey(index)}>
-            {item.data.map((value, index) => (
-              <Circle
-                key={uniqueKey(index)}
-                cx={x(index)}
-                cy={y(value)}
-                r={4}
-                stroke={item.svg.stroke}
-                strokeWidth={2}
-                fill="white"
-              />
-            ))}
-          </Svg>
-        );
-      })}
-    </>
-  );
-};
 
 const Trackings = () => {
-  // const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80];
   const navigation = useNavigation<TrackingStackNavigationType<"Trackings">>();
 
   const { showSnackbar } = useSnackbarContext();
@@ -158,86 +107,47 @@ const Trackings = () => {
     "MY_STATS",
   );
 
+  const [hasError, setHasError] = useState(false);
+
   const myStats = useMemo(() => {
     if (!trackings) return [];
 
-    const { summary } = trackings;
-
-    return [
-      {
-        name: "Başlangıç Kilosu",
-        value: formatStatValue("kg", 90),
-      },
-      {
-        name: "Kilo Farkı",
-        value: formatStatValue("kg", 0),
-      },
-      {
-        name: "Başlangıç Göğüs",
-        value: formatStatValue("cm", 0),
-      },
-      {
-        name: "Göğüs Farkı",
-        value: formatStatValue("cm", 0),
-      },
-      {
-        name: "Başlangıç Beli",
-        value: formatStatValue("cm", 0),
-      },
-      {
-        name: "Bel Farkı",
-        value: formatStatValue("cm", 0),
-      },
-      {
-        name: "Başlangıç Kalçası",
-        value: formatStatValue("cm", 0),
-      },
-      {
-        name: "Kalça Farkı",
-        value: formatStatValue("cm", 0),
-      },
-      {
-        name: "Başlangıç Kolu",
-        value: formatStatValue("cm", 0),
-      },
-      {
-        name: "Kol Farkı",
-        value: formatStatValue("cm", 0),
-      },
-      {
-        name: "Başlangıç Baldırı",
-        value: formatStatValue("cm", 0),
-      },
-      {
-        name: "Baldır Farkı",
-        value: formatStatValue("cm", 0),
-      },
-    ];
+    return MEASUREMENTS.flatMap(
+      ({ key, unit, startLabel, differenceLabel }) => [
+        {
+          name: startLabel,
+          value: formatStatValue(unit, trackings.summary[`start${key}`]),
+        },
+        {
+          name: differenceLabel,
+          value: formatDifference(unit, trackings.summary[`difference${key}`]),
+        },
+      ],
+    );
   }, [trackings]);
 
-  const contentInset = { top: 20, bottom: 20, left: 20, right: 20 };
+  const chartDatasets = useMemo(
+    () =>
+      MEASUREMENTS.flatMap(({ key, chartColor }) => {
+        const data =
+          chartColor && getChartValues(trackings?.graphData ?? [], key);
 
-  const data = [
-    {
-      data: [10, 20, 30, 25],
-      svg: {
-        stroke: "red",
-        strokeWidth: 3,
-      },
-    },
-    {
-      data: [15, 25, 35, 10],
-      svg: {
-        stroke: "blue",
-        strokeWidth: 3,
-      },
-    },
-  ];
+        if (!data) return [];
+
+        return {
+          data,
+          color: (opacity = 1) => `rgba(${chartColor}, ${opacity})`,
+        };
+      }),
+    [trackings],
+  );
 
   const getTrackingsHandler = useCallback(async () => {
     try {
+      setHasError(false);
       await dispatch(getTrackingsAction()).unwrap();
     } catch (err: any) {
+      setHasError(true);
       showSnackbar(err?.message, {
         variant: "error",
       });
@@ -247,8 +157,6 @@ const Trackings = () => {
   useEffect(() => {
     getTrackingsHandler();
   }, [getTrackingsHandler]);
-
-  console.log(trackings);
 
   const navigateToEntryDetails = (entryDate: string) => {
     navigation.navigate("EntryDetails", {
@@ -260,39 +168,40 @@ const Trackings = () => {
     navigation.navigate("UpdateMeasurements");
   };
 
-  if (!trackings) return null;
+  if (!trackings) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          padding: spacing.large,
+        }}
+      >
+        <StatusBar style="light" />
+        {hasError ? (
+          <Button text="Tekrar dene" onPress={getTrackingsHandler} />
+        ) : (
+          <ActivityIndicator />
+        )}
+      </View>
+    );
+  }
 
-  const valuesData: EntryDetailSingleValue[] = [
-    {
-      type: MEASUREMENT_TYPES.ARM,
-      value: trackings.graphData[trackings.graphData.length - 1].ARM.toString(),
-    },
-    {
-      type: MEASUREMENT_TYPES.CHEST,
-      value:
-        trackings.graphData[trackings.graphData.length - 1].CHEST.toString(),
-    },
-    {
-      type: MEASUREMENT_TYPES.HIPS,
-      value:
-        trackings.graphData[trackings.graphData.length - 1].HIPS.toString(),
-    },
-    {
-      type: MEASUREMENT_TYPES.TIGHT,
-      value:
-        trackings.graphData[trackings.graphData.length - 1].TIGHT.toString(),
-    },
-    {
-      type: MEASUREMENT_TYPES.WAIST,
-      value:
-        trackings.graphData[trackings.graphData.length - 1].WAIST.toString(),
-    },
-    {
-      type: MEASUREMENT_TYPES.WEIGHT,
-      value:
-        trackings.graphData[trackings.graphData.length - 1].WEIGHT.toString(),
-    },
-  ];
+  const latestEntry = trackings.graphData.at(-1);
+
+  // a new account has no measurements yet
+  if (!latestEntry) {
+    return (
+      <ScrollView contentInsetAdjustmentBehavior="always">
+        <StatusBar style="light" />
+        <EmptyTrackings onAddPress={navigateToUpdateMeasurements} />
+      </ScrollView>
+    );
+  }
+
+  const valuesData: EntryDetailSingleValue[] = MEASUREMENTS.map(
+    ({ key, type }) => ({ type, value: String(latestEntry[key]) }),
+  );
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="always">
@@ -306,85 +215,35 @@ const Trackings = () => {
         }}
       >
         {/* Chart Section */}
-        <View
-          style={{
-            height: 250,
-            flexDirection: "row",
-            // paddingHorizontal: spacing.small,
-          }}
-        >
-          {/* <YAxis
-            data={[10, 15, 20, 25, 30, 35]}
-            contentInset={contentInset}
-            svg={{
-              fill: "grey",
-              fontSize: 10,
-              fontWeight: "bold",
-            }}
-            numberOfTicks={7}
-            // formatLabel={(value) => `${value}ºC`}
-          /> */}
-          <NewLineChart
-            data={{
-              labels: trackings.graphData.map(
-                (data) => `Girdi ${data.EntryNumber}`,
-              ),
-              datasets: [
-                {
-                  data: trackings.graphData.map((data) => data.CHEST),
-                  // strokeWidth: 3,
-                  color: (opacity = 1) => `rgba(97, 170, 181, ${opacity})`,
+        {chartDatasets.length > 0 && (
+          <View style={{ height: 250 }}>
+            <LineChart
+              data={{
+                labels: trackings.graphData.map(({ EntryNumber }) =>
+                  trackings.graphData.length > 4
+                    ? `${EntryNumber}`
+                    : `Girdi ${EntryNumber}`,
+                ),
+                datasets: chartDatasets,
+              }}
+              fromZero
+              width={Dimensions.get("window").width}
+              height={230}
+              chartConfig={{
+                backgroundColor: "#fff",
+                backgroundGradientFrom: "#fff",
+                backgroundGradientTo: "#fff",
+                color: (opacity = 1) => `rgba(85, 0, 255, ${opacity})`,
+                labelColor: () => "gray",
+                propsForDots: {
+                  r: "6",
+                  strokeWidth: "2",
                 },
-                {
-                  data: trackings.graphData.map((data) => data.WEIGHT),
-                  color: (opacity = 1) => `rgba(105, 23, 131, ${opacity})`,
-                },
-                {
-                  data: trackings.graphData.map((data) => data.HIPS),
-                  color: (opacity = 1) => `rgba(6, 109, 166, ${opacity})`,
-                },
-              ],
-            }}
-            fromZero
-            width={Dimensions.get("window").width + 30} // from react-native
-            height={230}
-            // yAxisLabel="$"
-            // yAxisSuffix="k"
-            chartConfig={{
-              backgroundColor: "#fff",
-              backgroundGradientFrom: "#fff",
-              backgroundGradientTo: "#fff",
-              color: (opacity = 1) => `rgba(85, 0, 255, ${opacity})`,
-              // labelColor: (opacity = 1) => `rgba(211, 211, 211, ${opacity})`,
-              labelColor: (opacity = 1) => "gray",
-              // useShadowColorFromDataset: true,
-              style: {
-                borderRadius: 16,
-              },
-              propsForDots: {
-                r: "6",
-                strokeWidth: "2",
-                // stroke: colors.secondary,
-              },
-            }}
-            bezier
-            style={{
-              // marginVertical: 8,
-              // paddingVertical: 10,
-              borderRadius: 16,
-            }}
-          />
-          {/* <LineChart
-            style={{ flex: 1, marginLeft: 16 }}
-            data={data}
-            svg={{ stroke: "rgb(134, 65, 244)" }}
-            contentInset={contentInset}
-            numberOfTicks={7}
-          >
-            <Grid />
-            <MultipleLinesChartDecorator combinedData={data} />
-          </LineChart> */}
-        </View>
+              }}
+              bezier
+            />
+          </View>
+        )}
 
         <View
           style={{
@@ -402,43 +261,14 @@ const Trackings = () => {
 
           {/* Detailed stats section */}
           <View style={{ gap: spacing.large }}>
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-evenly",
-                padding: 2,
-                backgroundColor: "lightgray",
-                borderRadius: spacing.small,
-                height: 30,
-              }}
-            >
-              <Pressable
-                onPress={() => setSelectedTab("MY_STATS")}
-                style={{
-                  backgroundColor:
-                    selectedTab === "MY_STATS" ? "#fff" : "transparent",
-                  flex: 1,
-                  borderRadius: spacing.small,
-                  justifyContent: "center",
-                  alignItems: "center",
-                }}
-              >
-                <Text>Ölçülerim</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => setSelectedTab("MY_ENTRIES")}
-                style={{
-                  backgroundColor:
-                    selectedTab === "MY_ENTRIES" ? "#fff" : "transparent",
-                  flex: 1,
-                  borderRadius: spacing.small,
-                  justifyContent: "center",
-                  alignItems: "center",
-                }}
-              >
-                <Text>Girdilerim</Text>
-              </Pressable>
-            </View>
+            <SegmentedControl
+              options={[
+                { label: "Ölçülerim", value: "MY_STATS" },
+                { label: "Girdilerim", value: "MY_ENTRIES" },
+              ]}
+              value={selectedTab}
+              onChange={setSelectedTab}
+            />
 
             {selectedTab === "MY_STATS" &&
               myStats.map((stat) => (
@@ -455,6 +285,13 @@ const Trackings = () => {
                   <Text>{stat.value}</Text>
                 </View>
               ))}
+
+            {selectedTab === "MY_ENTRIES" &&
+              trackings.allEntries.length === 0 && (
+                <Text style={{ color: "gray", textAlign: "center" }}>
+                  Kilonuzu girdiğiniz günler burada listelenir.
+                </Text>
+              )}
 
             {selectedTab === "MY_ENTRIES" &&
               trackings.allEntries.map((entry, index) => (
@@ -486,7 +323,7 @@ const Trackings = () => {
                       }}
                     >
                       <Text style={{ fontSize: 16 }}>
-                        {formatStatValue("kg", Number(entry.weight))}
+                        {formatStatValue("kg", entry.weight)}
                       </Text>
                       {index === trackings.allEntries.length - 1 && (
                         <View

@@ -108,8 +108,6 @@ const EntryDetails = () => {
     },
   ];
 
-  console.log(entryDetailImages);
-
   if (!entryDetails) return null;
 
   return (
@@ -150,11 +148,11 @@ const EntryDetails = () => {
                   borderRadius: spacing.medium,
                 }}
               >
-                <Text>No image found</Text>
+                <Text>Fotoğraf eklenmemiş</Text>
               </View>
             )}
 
-            {image.base64 && (
+            {!!image.base64 && (
               <Image
                 source={{
                   uri: `data:image/jpeg;base64,${image.base64}`,

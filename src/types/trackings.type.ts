@@ -1,30 +1,23 @@
-interface GraphDataEntry {
-  ARM: number;
-  CHEST: number;
-  HIPS: number;
-  TIGHT: number;
-  WAIST: number;
-  WEIGHT: number;
+export type MeasurementKey =
+  | "ARM"
+  | "CHEST"
+  | "HIPS"
+  | "TIGHT"
+  | "WAIST"
+  | "WEIGHT";
+
+/** A measurement that was never entered comes as an empty string. */
+export type GraphDataEntry = Record<MeasurementKey, number | string> & {
   EntryNumber: number;
-}
+};
 
 export interface Trackings {
   allEntries: { date: string; weight: string }[];
   graphData: GraphDataEntry[];
-  summary: {
-    differenceARM: string;
-    differenceCHEST: string;
-    differenceHIPS: string;
-    differenceTIGHT: string;
-    differenceWAIST: string;
-    differenceWEIGHT: string;
-    startARM: string;
-    startCHEST: string;
-    startHIPS: string;
-    startTIGHT: string;
-    startWAIST: string;
-    startWEIGHT: string;
-  };
+  summary: Record<
+    `start${MeasurementKey}` | `difference${MeasurementKey}`,
+    string
+  >;
 }
 
 export enum MEASUREMENT_TYPES {

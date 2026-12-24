@@ -14,7 +14,7 @@ interface ValuesSectionType {
 
 const ValuesSection: React.FC<ValuesSectionType> = ({ values }) => {
   const formattedValues = useMemo(() => {
-    const record = {} as Record<MEASUREMENT_TYPES, number>;
+    const record = {} as Partial<Record<MEASUREMENT_TYPES, string>>;
 
     for (const item of values) {
       if (
@@ -24,7 +24,7 @@ const ValuesSection: React.FC<ValuesSectionType> = ({ values }) => {
       )
         continue;
 
-      record[item.type] = Number(item.value);
+      record[item.type] = item.value;
     }
 
     return record;
