@@ -12,6 +12,7 @@ import TabNavigator from "./TabNavigator";
 import { useSnackbarContext } from "../context/SnackbarContext";
 import { useAppDispatch } from "../hooks/useAppDispatch";
 import { useAppSelector } from "../hooks/useAppSelector";
+import useNewDayRefresh from "../hooks/useNewDayRefresh";
 import { selectIsLoading } from "../slices/appStateSlice";
 import {
   resetState,
@@ -37,6 +38,8 @@ const MainNavigationContainer = () => {
   const { showSnackbar } = useSnackbarContext();
   const profile = useAppSelector(selectProfile);
   const isLoading = useAppSelector(selectIsLoading);
+
+  useNewDayRefresh();
 
   const [fontsLoaded, error] = useFonts({
     PlayfairDisplayMedium: require("../../assets/fonts/PlayfairDisplay-Medium.ttf"),
