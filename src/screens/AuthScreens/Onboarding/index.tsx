@@ -19,17 +19,17 @@ const Onboarding = () => {
 
   const data = [
     {
-      header: "Become fit with us",
+      header: "Bizimle birlikte fit olun",
       text: "With Fit&Lit, you can achieve the body that you have always wanted",
       image: require("../../../../assets/images/onboarding/image-1.jpeg"),
     },
     {
-      header: "Train with a tailored workout",
+      header: "Sizin için oluşturulmuş programla antrenman yapın",
       text: "We will prepare a workout plan just for you to work on yourself in your own preferences",
       image: require("../../../../assets/images/onboarding/image-2.jpeg"),
     },
     {
-      header: "Eat well, feel well",
+      header: "Sağlıklı beslenin, sağlıklı hissedin!",
       text: "We will prepare a mealing program just for you needs and meal preferences.",
       image: require("../../../../assets/images/onboarding/image-3.jpeg"),
     },

@@ -16,7 +16,7 @@ const Acknowledgement: React.FC<AcknowledgementType> = (props) => {
           textAlign: "center",
         }}
       >
-        By continuing, you agree our{" "}
+        Devam ederek bizim{" "}
         <Text
           onPress={() => console.log("pressed")}
           style={{
@@ -25,9 +25,9 @@ const Acknowledgement: React.FC<AcknowledgementType> = (props) => {
           }}
           suppressHighlighting
         >
-          Terms of Service
+          Şartlar&Koşullar
         </Text>{" "}
-        and confirm that you have read our{" "}
+        ve{" "}
         <Text
           onPress={() => console.log("pressed")}
           style={{
@@ -36,9 +36,9 @@ const Acknowledgement: React.FC<AcknowledgementType> = (props) => {
           }}
           suppressHighlighting
         >
-          Privacy Policy
+          Gizlilik Politikamızı{" "}
         </Text>
-        .
+        kabul etmiş olursunuz.
       </Text>
     </View>
   );

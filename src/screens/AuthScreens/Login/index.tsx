@@ -20,9 +20,9 @@ const schema = yup
   .object({
     email: yup
       .string()
-      .email("Please enter a valid email")
-      .required("Please enter your email first"),
-    password: yup.string().required("Please enter your password first"),
+      .email("Lütfen geçerli bir e-posta girin")
+      .required("Lütfen e-posta girin"),
+    password: yup.string().required("Lütfen şifrenizi girin"),
   })
   .required();
 
@@ -121,7 +121,7 @@ const Login = () => {
             textAlign: "center",
           }}
         >
-          Login
+          Giriş Yap
         </Text>
         <Text
           style={{
@@ -129,7 +129,7 @@ const Login = () => {
             color: "#1E232C",
           }}
         >
-          Login to your account to get Fit&Lit!
+          Hesabınıza giriş yapın!
         </Text>
       </View>
 
@@ -151,7 +151,7 @@ const Login = () => {
               onChangeText={onChange}
               value={value}
               onBlur={onBlur}
-              placeholder="Enter email address"
+              placeholder="E-posta adresi girin"
               autoComplete="email"
               keyboardType="email-address"
               maxLength={320}
@@ -169,7 +169,7 @@ const Login = () => {
               onChangeText={onChange}
               value={value}
               onBlur={onBlur}
-              placeholder="Enter password"
+              placeholder="Şifrenizi girin"
               autoComplete="password"
               maxLength={50}
               error={errors.password?.message}
@@ -189,12 +189,12 @@ const Login = () => {
           )}
         />
 
-        <Pressable
+        {/* <Pressable
           style={{ alignSelf: "flex-start" }}
           onPress={navigateToForgotPassword}
         >
-          <Text style={{ color: "blue" }}>Forgot password?</Text>
-        </Pressable>
+          <Text style={{ color: "blue" }}>Şifrenizi mi unuttunuz?</Text>
+        </Pressable> */}
       </View>
 
       {/* BUTTONS */}
@@ -213,9 +213,9 @@ const Login = () => {
         />
 
         <View style={{ flexDirection: "row", gap: 4 }}>
-          <Text>No account?</Text>
+          <Text>Hesabınız yok mu?</Text>
           <Pressable onPress={navigateToRegister}>
-            <Text style={{ color: "blue" }}>Join us!</Text>
+            <Text style={{ color: "blue" }}>Aramıza Katılın!</Text>
           </Pressable>
         </View>
       </View>

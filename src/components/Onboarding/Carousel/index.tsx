@@ -83,7 +83,7 @@ const Carousel: React.FC<CarouselType> = (props) => {
           pageCount={data.length}
         />
 
-        <Button text="Login" onPress={navigateToLogin} />
+        <Button text="Giriş Yap" onPress={navigateToLogin} />
       </View>
     </View>
   );

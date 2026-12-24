@@ -139,7 +139,7 @@ const SetupPassword = () => {
             textAlign: "center",
           }}
         >
-          Set up a password
+          Bir şifre belirleyin
         </Text>
         <Text
           style={{
@@ -148,7 +148,7 @@ const SetupPassword = () => {
             lineHeight: 22,
           }}
         >
-          {`Welcome aboard, ${firstName}! Please create a secure password including the following criteria below.`}
+          {`Aramıza hoş geldin, ${firstName}! Lütfen aşağıdaki kriterleri içeren güvenli bir şifre oluştur.`}
         </Text>
       </View>
 
@@ -168,7 +168,7 @@ const SetupPassword = () => {
           <TextInput
             onChangeText={setPasswordValue}
             value={passwordValue}
-            placeholder="Enter your password"
+            placeholder="Şifrenizi girin"
             autoComplete="new-password"
             secureTextEntry={!isPasswordVisible}
             maxLength={50}
@@ -189,7 +189,7 @@ const SetupPassword = () => {
           <TextInput
             onChangeText={setConfirmPasswordValue}
             value={confirmPasswordValue}
-            placeholder="Confirm your password"
+            placeholder="Şifrenizi onaylayın"
             secureTextEntry={!isConfirmPasswordVisible}
             maxLength={50}
             enterKeyHint="done"
@@ -216,24 +216,24 @@ const SetupPassword = () => {
           }}
         >
           <Badge
-            text="Lowercase letters (a-z)"
+            text="Küçük harfler (a-z)"
             isSuccess={criteriaStatus.lowercaseLetters}
           />
           <Badge
-            text="Min. 8 characters"
+            text="Min. 8 karakter"
             isSuccess={criteriaStatus.minCharacters}
           />
           <Badge
-            text="Uppercase letters (A-Z)"
+            text="Büyük harfler (A-Z)"
             isSuccess={criteriaStatus.uppercaseLetters}
           />
-          <Badge text="Numbers" isSuccess={criteriaStatus.numbers} />
+          <Badge text="Sayılar" isSuccess={criteriaStatus.numbers} />
           <Badge
-            text="Special characters (@,_*!./-)"
+            text="Özel karakterler (@,_*!./-)"
             isSuccess={criteriaStatus.specialCharacters}
           />
           <Badge
-            text="Matching passwords"
+            text="Eşleşik şifreler"
             isSuccess={criteriaStatus.matchingPasswords}
           />
         </View>
@@ -247,7 +247,7 @@ const SetupPassword = () => {
           }}
         >
           <Button
-            text="Finish registration"
+            text="Kaydınızı tamamlayın"
             onPress={register}
             disabled={!criteriaStatus.isFormValid}
             isLoading={isLoading}

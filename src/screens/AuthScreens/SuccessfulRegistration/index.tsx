@@ -162,7 +162,7 @@ const SuccessfulRegistration = () => {
             fontSize: 28,
           }}
         >
-          You're all set!
+          Her şey hazı!
         </Text>
         <Text
           style={{
@@ -171,12 +171,13 @@ const SuccessfulRegistration = () => {
             fontSize: 16,
           }}
         >
-          Your account has been successfuly created.
+          Hesabınız başarılı bir şekilde oluşturuldu. Lütfen gelen kutunuzu
+          kontrol edip hesabınızı onaylayın.
         </Text>
       </View>
 
       <Button
-        text="Go to Login page"
+        text="Giriş yap"
         textStyle={{
           color: "#5500FF",
         }}

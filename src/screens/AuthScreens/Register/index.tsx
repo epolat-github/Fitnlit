@@ -82,15 +82,16 @@ const Register = () => {
             textAlign: "center",
           }}
         >
-          Register
+          Kayıt Ol
         </Text>
         <Text
           style={{
             textAlign: "center",
             color: "#1E232C",
+            paddingHorizontal: spacing.small,
           }}
         >
-          Join us to to get Fit&Lit with our community!
+          Antrenman yapmak ve sağlıklı beslenmek için aramıza katılın!
         </Text>
       </View>
 
@@ -112,7 +113,7 @@ const Register = () => {
               onChangeText={onChange}
               onBlur={onBlur}
               value={value}
-              placeholder="Enter your first name"
+              placeholder="İsminizi girin"
               autoComplete="given-name"
               maxLength={50}
               error={errors.firstName?.message}
@@ -129,7 +130,7 @@ const Register = () => {
               onChangeText={onChange}
               value={value}
               onBlur={onBlur}
-              placeholder="Enter your last name"
+              placeholder="Soyisminizi girin"
               autoComplete="name-family"
               maxLength={50}
               error={errors.lastName?.message}
@@ -147,7 +148,7 @@ const Register = () => {
               value={value}
               onBlur={onBlur}
               autoCapitalize="none"
-              placeholder="Enter email address"
+              placeholder="E-postanızı girin"
               keyboardType="email-address"
               autoComplete="email"
               maxLength={50}
@@ -166,7 +167,7 @@ const Register = () => {
         }}
       >
         <Button
-          text="Next"
+          text="İleri"
           disabled={!isValid}
           onPress={handleSubmit(navigateToSetupPassword)}
         />
