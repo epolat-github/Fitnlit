@@ -6,6 +6,7 @@ import {
 } from "@react-navigation/native-stack";
 import { Platform, Pressable } from "react-native";
 
+import { lightStatusBarOptions } from "./statusBarOptions";
 import ExerciseDetails from "../screens/WorkoutsScreens/ExerciseDetails";
 import ExerciseList from "../screens/WorkoutsScreens/ExerciseList";
 import WorkoutDayDetails from "../screens/WorkoutsScreens/WorkoutDayDetails";
@@ -54,7 +55,7 @@ const WorkoutsStackNavigator = () => {
         name="Workouts"
         component={Workouts}
         options={{
-          statusBarStyle: "light",
+          ...lightStatusBarOptions,
           title: "Antrenmanlar",
           headerTransparent: true,
           headerTintColor: "#fff",
@@ -84,7 +85,7 @@ const WorkoutsStackNavigator = () => {
         name="ExerciseList"
         component={ExerciseList}
         options={{
-          statusBarStyle: "light",
+          ...lightStatusBarOptions,
           presentation: "modal",
           title: "Egzersiz Listesi",
           headerBlurEffect: "light",

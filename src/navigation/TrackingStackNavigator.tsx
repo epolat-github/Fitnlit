@@ -6,6 +6,7 @@ import {
 } from "@react-navigation/native-stack";
 import { Platform, Pressable } from "react-native";
 
+import { lightStatusBarOptions } from "./statusBarOptions";
 import EntryDetails from "../screens/TrackingScreens/EntryDetails";
 import Trackings from "../screens/TrackingScreens/Trackings";
 import UpdateMeasurements from "../screens/TrackingScreens/UpdateMeasurements";
@@ -48,7 +49,7 @@ const TrackingStackNavigator = () => {
         name="Trackings"
         component={Trackings}
         options={{
-          statusBarStyle: "light",
+          ...lightStatusBarOptions,
           title: "Ölçüler",
           headerStyle: {
             backgroundColor: colors.secondary,

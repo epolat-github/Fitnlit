@@ -8,6 +8,7 @@ import {
 import { Platform, Pressable } from "react-native";
 
 import RecipesStackNavigator from "./RecipesStackNavigator";
+import { lightStatusBarOptions } from "./statusBarOptions";
 import MealDetails from "../screens/MealsScreens/MealDetails";
 import Meals from "../screens/MealsScreens/Meals";
 import { MealOld } from "../types/meals.type";
@@ -44,7 +45,7 @@ const MealsStackNavigator = () => {
         name="Meals"
         component={Meals}
         options={{
-          statusBarStyle: "light",
+          ...lightStatusBarOptions,
           title: "Beslenme",
           headerTransparent: true,
           headerTintColor: "#fff",
@@ -67,7 +68,7 @@ const MealsStackNavigator = () => {
         name="MealDetails"
         component={MealDetails}
         options={{
-          statusBarStyle: "light",
+          ...lightStatusBarOptions,
           presentation: "modal",
           title: "Meal Details",
           headerBackButtonDisplayMode: "minimal",

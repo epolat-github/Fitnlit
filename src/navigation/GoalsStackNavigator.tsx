@@ -6,6 +6,7 @@ import {
 } from "@react-navigation/native-stack";
 import { Pressable } from "react-native";
 
+import { lightStatusBarOptions } from "./statusBarOptions";
 import Goals from "../screens/GoalsScreens/Goals";
 import NutritionGoalDetail from "../screens/GoalsScreens/NutritionGoalDetail";
 import SleepGoalDetail from "../screens/GoalsScreens/SleepGoalDetail";
@@ -63,7 +64,7 @@ const GoalsStackNavigator = () => {
           name="WaterGoalDetail"
           component={WaterGoalDetail}
           options={{
-            statusBarStyle: "light",
+            ...lightStatusBarOptions,
             title: "Water Goal",
           }}
         />
@@ -71,7 +72,7 @@ const GoalsStackNavigator = () => {
           name="StepGoalDetail"
           component={StepGoalDetail}
           options={{
-            statusBarStyle: "light",
+            ...lightStatusBarOptions,
             title: "Step Goal",
           }}
         />
@@ -79,7 +80,7 @@ const GoalsStackNavigator = () => {
           name="NutritionGoalDetail"
           component={NutritionGoalDetail}
           options={{
-            statusBarStyle: "light",
+            ...lightStatusBarOptions,
             title: "Nutrition Goal",
           }}
         />
@@ -87,7 +88,7 @@ const GoalsStackNavigator = () => {
           name="SleepGoalDetail"
           component={SleepGoalDetail}
           options={{
-            statusBarStyle: "light",
+            ...lightStatusBarOptions,
             title: "Sleep Goal",
           }}
         />

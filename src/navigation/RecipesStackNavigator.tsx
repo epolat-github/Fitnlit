@@ -7,6 +7,7 @@ import {
 } from "@react-navigation/native-stack";
 import { Platform, Pressable } from "react-native";
 
+import { lightStatusBarOptions } from "./statusBarOptions";
 import MealDetails from "../screens/MealsScreens/MealDetails";
 import Meals from "../screens/MealsScreens/Meals";
 import MealCategories from "../screens/RecipesScreens/MealCategories";
@@ -74,7 +75,7 @@ const RecipesStackNavigator = () => {
         name="MealDetailsStack"
         component={MealDetails}
         options={{
-          statusBarStyle: "light",
+          ...lightStatusBarOptions,
           title: "Meal Details",
           headerBlurEffect: "light",
           headerTransparent: Platform.OS !== "android",
