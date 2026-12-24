@@ -1,25 +1,32 @@
 import Entypo from "@expo/vector-icons/Entypo";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable, Text, TouchableOpacity, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import * as yup from "yup";
 
+import AuthHeader from "../../../components/AuthHeader";
 import Button from "../../../components/Button";
 import TextInput, { TextInputRef } from "../../../components/TextInput";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
 import { useAppDispatch } from "../../../hooks/useAppDispatch";
 import { useHaptics } from "../../../hooks/useHaptics";
-import { AuthStackNavigationType } from "../../../navigation/AuthNavigator";
+import {
+  AuthStackNavigationRouteProp,
+  AuthStackNavigationType,
+} from "../../../navigation/AuthNavigator";
 import { loginAction } from "../../../slices/authSlice";
-import { spacing } from "../../../theme";
+import { colors, spacing } from "../../../theme";
+import { isNotActivatedError } from "../../../utils/auth";
 
 const schema = yup
   .object({
     email: yup
       .string()
+      .trim()
       .email("Lütfen geçerli bir e-posta girin")
       .required("Lütfen e-posta girin"),
     password: yup.string().required("Lütfen şifrenizi girin"),
@@ -32,7 +39,10 @@ const Login = () => {
   const dispatch = useAppDispatch();
   const haptics = useHaptics();
   const navigation = useNavigation<AuthStackNavigationType<"Login">>();
+  const { params } = useRoute<AuthStackNavigationRouteProp<"Login">>();
   const { showSnackbar } = useSnackbarContext();
+
+  const initialEmail = params?.email ?? "";
 
   const emailRef = useRef<TextInputRef>(null);
 
@@ -41,9 +51,11 @@ const Login = () => {
     handleSubmit,
     formState: { errors },
     reset,
+    getValues,
   } = useForm<Schema>({
     resolver: yupResolver(schema),
     mode: "onSubmit",
+    defaultValues: { email: initialEmail, password: "" },
   });
 
   const [isLoading, setIsLoading] = useState(false);
@@ -51,13 +63,13 @@ const Login = () => {
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("transitionEnd", () => {
-      if (emailRef.current) {
+      if (!initialEmail && emailRef.current) {
         emailRef.current.focus();
       }
     });
 
     return unsubscribe;
-  }, [navigation]);
+  }, [initialEmail, navigation]);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("blur", () => {
@@ -87,6 +99,15 @@ const Login = () => {
 
       setIsLoading(false);
     } catch (err: any) {
+      if (isNotActivatedError(err)) {
+        setIsLoading(false);
+        navigation.navigate("ActivateAccount", {
+          email,
+          isCodeJustSent: false,
+        });
+        return;
+      }
+
       showSnackbar(err?.message, {
         variant: "error",
       });
@@ -99,49 +120,19 @@ const Login = () => {
   };
 
   const navigateToForgotPassword = () => {
-    navigation.navigate("ForgotPassword");
+    navigation.navigate("ForgotPassword", { email: getValues("email") });
   };
 
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-      }}
+    <KeyboardAwareScrollView
+      contentContainerStyle={{ padding: spacing.medium, gap: spacing.large }}
+      keyboardShouldPersistTaps="handled"
     >
       <StatusBar style="dark" />
 
-      {/* HEADER */}
-      <View style={{ flex: 0.2, gap: 15 }}>
-        <Text
-          style={{
-            fontSize: 32,
-            fontWeight: "bold",
-            color: "#1E232C",
-            textAlign: "center",
-          }}
-        >
-          Giriş Yap
-        </Text>
-        <Text
-          style={{
-            textAlign: "center",
-            color: "#1E232C",
-          }}
-        >
-          Hesabınıza giriş yapın!
-        </Text>
-      </View>
+      <AuthHeader title="Giriş Yap" description="Hesabınıza giriş yapın!" />
 
-      {/* LOGIN FORM */}
-      <View
-        style={{
-          flex: 0.3,
-          paddingHorizontal: 20,
-          paddingVertical: 20,
-          gap: spacing.medium,
-        }}
-      >
+      <View style={{ gap: spacing.small }}>
         <Controller
           name="email"
           control={control}
@@ -170,12 +161,17 @@ const Login = () => {
               value={value}
               onBlur={onBlur}
               placeholder="Şifrenizi girin"
+              autoCapitalize="none"
               autoComplete="password"
               maxLength={50}
               error={errors.password?.message}
               secureTextEntry={!isPasswordVisible}
               rightIcon={() => (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    isPasswordVisible ? "Şifreyi gizle" : "Şifreyi göster"
+                  }
                   onPress={() => setIsPasswordVisible((prev) => !prev)}
                 >
                   <Entypo
@@ -189,37 +185,37 @@ const Login = () => {
           )}
         />
 
-        {/* <Pressable
-          style={{ alignSelf: "flex-start" }}
+        <Pressable
+          accessibilityRole="button"
+          style={{ alignSelf: "flex-end" }}
+          hitSlop={spacing.small}
           onPress={navigateToForgotPassword}
         >
-          <Text style={{ color: "blue" }}>Şifrenizi mi unuttunuz?</Text>
-        </Pressable> */}
+          <Text style={{ color: colors.primary, fontWeight: "500" }}>
+            Şifremi unuttum
+          </Text>
+        </Pressable>
       </View>
 
-      {/* BUTTONS */}
-      <View
-        style={{
-          flex: 0.5,
-          padding: 20,
-          gap: 10,
-          alignItems: "center",
-        }}
-      >
-        <Button
-          text="Login"
-          onPress={handleSubmit(login)}
-          isLoading={isLoading}
-        />
+      <Button
+        text="Giriş yap"
+        onPress={handleSubmit(login)}
+        isLoading={isLoading}
+      />
 
-        <View style={{ flexDirection: "row", gap: 4 }}>
-          <Text>Hesabınız yok mu?</Text>
-          <Pressable onPress={navigateToRegister}>
-            <Text style={{ color: "blue" }}>Aramıza Katılın!</Text>
-          </Pressable>
-        </View>
+      <View style={{ flexDirection: "row", gap: 4, justifyContent: "center" }}>
+        <Text>Hesabınız yok mu?</Text>
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={spacing.small}
+          onPress={navigateToRegister}
+        >
+          <Text style={{ color: colors.primary, fontWeight: "500" }}>
+            Aramıza Katılın!
+          </Text>
+        </Pressable>
       </View>
-    </View>
+    </KeyboardAwareScrollView>
   );
 };
 

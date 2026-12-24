@@ -3,22 +3,46 @@ import { useNavigation } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import * as yup from "yup";
 
 import Acknowledgement from "../../../components/Acknowledgement";
+import AuthHeader from "../../../components/AuthHeader";
 import Button from "../../../components/Button";
+import SegmentedControl from "../../../components/SegmentedControl";
 import TextInput, { TextInputRef } from "../../../components/TextInput";
 import { useHaptics } from "../../../hooks/useHaptics";
 import { AuthStackNavigationType } from "../../../navigation/AuthNavigator";
 import { spacing } from "../../../theme";
+import { GENDER } from "../../../types/auth.type";
+import { splitFullName } from "../../../utils/text";
+
+const GENDER_OPTIONS = [
+  { label: "Kadın", value: GENDER.FEMALE },
+  { label: "Erkek", value: GENDER.MALE },
+];
 
 const schema = yup
   .object({
-    email: yup.string().email().min(3).max(320).required(),
-    firstName: yup.string().min(1).max(30).required(),
-    lastName: yup.string().min(1).max(30).required(),
+    email: yup
+      .string()
+      .trim()
+      .email("Lütfen geçerli bir e-posta girin")
+      .max(320)
+      .required("Lütfen e-posta girin"),
+    fullName: yup
+      .string()
+      .required("Lütfen isminizi ve soyisminizi girin")
+      .test("full-name", "Lütfen isminizi ve soyisminizi girin", (value) => {
+        const { firstName, lastName } = splitFullName(value);
+
+        return !!firstName && !!lastName;
+      }),
+    gender: yup
+      .number<GENDER>()
+      .oneOf([GENDER.FEMALE, GENDER.MALE])
+      .required("Lütfen cinsiyetinizi seçin"),
   })
   .required();
 
@@ -28,7 +52,7 @@ const Register = () => {
   const haptics = useHaptics();
   const navigation = useNavigation<AuthStackNavigationType<"Register">>();
 
-  const firstNameRef = useRef<TextInputRef>(null);
+  const fullNameRef = useRef<TextInputRef>(null);
 
   const {
     control,
@@ -36,12 +60,13 @@ const Register = () => {
     formState: { errors, isValid },
   } = useForm<Schema>({
     resolver: yupResolver(schema),
+    mode: "onTouched",
   });
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("transitionEnd", () => {
-      if (firstNameRef.current) {
-        firstNameRef.current.focus();
+      if (fullNameRef.current) {
+        fullNameRef.current.focus();
       }
     });
 
@@ -49,91 +74,45 @@ const Register = () => {
   }, [navigation]);
 
   const navigateToSetupPassword = (data: Schema) => {
-    const { email, firstName, lastName } = data;
+    const { email, fullName, gender } = data;
 
     haptics.runNavigateHaptic();
 
     navigation.navigate("SetupPassword", {
       email,
-      firstName,
-      lastName,
+      ...splitFullName(fullName),
+      gender,
     });
   };
 
   return (
     <KeyboardAwareScrollView
-      style={{
-        flex: 1,
-      }}
-      contentContainerStyle={{
-        justifyContent: "center",
-        flex: 1,
-      }}
+      contentContainerStyle={{ padding: spacing.medium, gap: spacing.large }}
+      keyboardShouldPersistTaps="handled"
     >
       <StatusBar style="dark" />
 
-      {/* HEADER */}
-      <View style={{ flex: 0.2, gap: spacing.medium }}>
-        <Text
-          style={{
-            fontSize: 32,
-            fontWeight: "bold",
-            color: "#1E232C",
-            textAlign: "center",
-          }}
-        >
-          Kayıt Ol
-        </Text>
-        <Text
-          style={{
-            textAlign: "center",
-            color: "#1E232C",
-            paddingHorizontal: spacing.small,
-          }}
-        >
-          Antrenman yapmak ve sağlıklı beslenmek için aramıza katılın!
-        </Text>
-      </View>
+      <AuthHeader
+        title="Kayıt Ol"
+        description="Antrenman yapmak ve sağlıklı beslenmek için aramıza katılın!"
+      />
 
-      {/* REGISTER FORM */}
-      <View
-        style={{
-          flex: 0.4,
-          padding: spacing.medium,
-          gap: spacing.medium,
-        }}
-      >
-        {/* first name */}
+      <View style={{ gap: spacing.small }}>
+        {/* full name */}
         <Controller
-          name="firstName"
+          name="fullName"
           control={control}
           render={({ field: { onChange, onBlur, value } }) => (
             <TextInput
-              ref={firstNameRef}
+              ref={fullNameRef}
               onChangeText={onChange}
               onBlur={onBlur}
               value={value}
-              placeholder="İsminizi girin"
-              autoComplete="given-name"
-              maxLength={50}
-              error={errors.firstName?.message}
-            />
-          )}
-        />
-
-        {/* last name */}
-        <Controller
-          name="lastName"
-          control={control}
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              onChangeText={onChange}
-              value={value}
-              onBlur={onBlur}
-              placeholder="Soyisminizi girin"
-              autoComplete="name-family"
-              maxLength={50}
-              error={errors.lastName?.message}
+              placeholder="İsim Soyisim"
+              autoCapitalize="words"
+              autoComplete="name"
+              maxLength={60}
+              error={errors.fullName?.message}
             />
           )}
         />
@@ -151,29 +130,35 @@ const Register = () => {
               placeholder="E-postanızı girin"
               keyboardType="email-address"
               autoComplete="email"
-              maxLength={50}
+              maxLength={320}
               error={errors.email?.message}
+            />
+          )}
+        />
+
+        {/* gender */}
+        <Controller
+          name="gender"
+          control={control}
+          render={({ field: { onChange, value } }) => (
+            <SegmentedControl
+              size="large"
+              accessibilityLabel="Cinsiyet"
+              options={GENDER_OPTIONS}
+              value={value}
+              onChange={onChange}
             />
           )}
         />
       </View>
 
-      {/* BUTTONS */}
-      <View
-        style={{
-          flex: 0.4,
-          padding: spacing.medium,
-          gap: spacing.huge,
-        }}
-      >
-        <Button
-          text="İleri"
-          disabled={!isValid}
-          onPress={handleSubmit(navigateToSetupPassword)}
-        />
+      <Button
+        text="İleri"
+        disabled={!isValid}
+        onPress={handleSubmit(navigateToSetupPassword)}
+      />
 
-        <Acknowledgement />
-      </View>
+      <Acknowledgement />
     </KeyboardAwareScrollView>
   );
 };

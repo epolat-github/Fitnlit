@@ -1,88 +1,97 @@
-import { useNavigation } from "@react-navigation/native";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Controller, useForm } from "react-hook-form";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import * as yup from "yup";
 
+import AuthHeader from "../../../components/AuthHeader";
 import Button from "../../../components/Button";
 import TextInput from "../../../components/TextInput";
-import { AuthStackNavigationType } from "../../../navigation/AuthNavigator";
+import { useSnackbarContext } from "../../../context/SnackbarContext";
+import {
+  AuthStackNavigationRouteProp,
+  AuthStackNavigationType,
+} from "../../../navigation/AuthNavigator";
 import { generateForgotPasswordKey } from "../../../services/auth.service";
 import { spacing } from "../../../theme";
 
+const schema = yup
+  .object({
+    email: yup
+      .string()
+      .trim()
+      .email("Lütfen geçerli bir e-posta girin")
+      .required("Lütfen e-posta girin"),
+  })
+  .required();
+
+type Schema = yup.InferType<typeof schema>;
+
 const ForgotPassword = () => {
   const navigation = useNavigation<AuthStackNavigationType<"ForgotPassword">>();
+  const { params } = useRoute<AuthStackNavigationRouteProp<"ForgotPassword">>();
+  const { showSnackbar } = useSnackbarContext();
 
-  const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const sendPasswordResetCode = async () => {
-    setIsLoading(true);
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<Schema>({
+    resolver: yupResolver(schema),
+    defaultValues: { email: params?.email ?? "" },
+  });
 
-    await generateForgotPasswordKey({
-      email,
-    });
+  const sendResetCode = async ({ email }: Schema) => {
+    try {
+      setIsLoading(true);
+      await generateForgotPasswordKey({ email });
 
-    setTimeout(() => {
+      navigation.navigate("CheckForgotPasswordKey", { email });
+    } catch (err: any) {
+      showSnackbar(err?.message, { variant: "error" });
+    } finally {
       setIsLoading(false);
-      navigation.navigate("CheckForgotPasswordKey", {
-        email,
-      });
-    }, 2000);
+    }
   };
 
   return (
-    <View
-      style={{
-        flex: 1,
-        gap: spacing.large,
-      }}
+    <KeyboardAwareScrollView
+      contentContainerStyle={{ padding: spacing.medium, gap: spacing.large }}
+      keyboardShouldPersistTaps="handled"
     >
-      {/* HEADER */}
-      <View style={{ flex: 0.2, gap: 15, paddingHorizontal: spacing.medium }}>
-        <Text
-          style={{
-            fontSize: 32,
-            fontWeight: "bold",
-            color: "#1E232C",
-            textAlign: "center",
-          }}
-        >
-          Reset Password
-        </Text>
-        <Text
-          style={{
-            textAlign: "center",
-            color: "#1E232C",
-          }}
-        >
-          Reset your password by entering the email address that you registered.
-          We will send you a reset link. Please check your spam folder too.
-        </Text>
-      </View>
+      <AuthHeader
+        title="Şifremi unuttum"
+        description="Kayıtlı e-posta adresinizi girin, size şifrenizi yenilemeniz için bir kod gönderelim."
+      />
 
-      <View
-        style={{
-          paddingHorizontal: spacing.medium,
-          gap: spacing.large,
-        }}
-      >
-        <TextInput
-          autoFocus
-          onChangeText={setEmail}
-          value={email}
-          placeholder="Enter email address"
-          autoComplete="email"
-          keyboardType="email-address"
-          maxLength={50}
-        />
+      <Controller
+        name="email"
+        control={control}
+        render={({ field: { onChange, onBlur, value } }) => (
+          <TextInput
+            autoFocus
+            onChangeText={onChange}
+            onBlur={onBlur}
+            value={value}
+            placeholder="E-posta adresi girin"
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            maxLength={320}
+            error={errors.email?.message}
+          />
+        )}
+      />
 
-        <Button
-          text="Continue"
-          onPress={sendPasswordResetCode}
-          isLoading={isLoading}
-          disabled={email === ""}
-        />
-      </View>
-    </View>
+      <Button
+        text="Kod gönder"
+        onPress={handleSubmit(sendResetCode)}
+        isLoading={isLoading}
+      />
+    </KeyboardAwareScrollView>
   );
 };
 

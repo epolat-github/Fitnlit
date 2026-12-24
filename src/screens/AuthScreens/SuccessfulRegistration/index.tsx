@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -14,7 +14,10 @@ import Animated, {
 
 import Button from "../../../components/Button";
 import { useHaptics } from "../../../hooks/useHaptics";
-import { AuthStackNavigationType } from "../../../navigation/AuthNavigator";
+import {
+  AuthStackNavigationRouteProp,
+  AuthStackNavigationType,
+} from "../../../navigation/AuthNavigator";
 import { spacing } from "../../../theme";
 
 const starData = [
@@ -111,12 +114,19 @@ const SuccessfulRegistration = () => {
   const navigation =
     useNavigation<AuthStackNavigationType<"SuccessfulRegistration">>();
 
+  const {
+    params: { email },
+  } = useRoute<AuthStackNavigationRouteProp<"SuccessfulRegistration">>();
+
   useEffect(() => {
     haptics.runNavigateHaptic();
   }, [haptics]);
 
   const navigateToLogin = () => {
-    navigation.navigate("Login");
+    navigation.reset({
+      index: 1,
+      routes: [{ name: "Onboarding" }, { name: "Login", params: { email } }],
+    });
   };
 
   return (
@@ -171,8 +181,8 @@ const SuccessfulRegistration = () => {
             fontSize: 16,
           }}
         >
-          Hesabınız başarılı bir şekilde oluşturuldu. Lütfen gelen kutunuzu
-          kontrol edip hesabınızı onaylayın.
+          Hesabınız onaylandı. Artık giriş yapıp antrenmanlara
+          başlayabilirsiniz.
         </Text>
       </View>
 
