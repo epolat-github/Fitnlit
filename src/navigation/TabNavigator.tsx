@@ -38,7 +38,7 @@ const TabNavigator = () => {
         name="HomeStack"
         component={HomeStackNavigator}
         options={{
-          title: "Home",
+          title: "Ana Ekran",
           tabBarIcon: ({ focused, color, size }) => {
             return <AntDesign name="home" size={size} color={color} />;
           },
@@ -48,7 +48,7 @@ const TabNavigator = () => {
         name="WorkoutsStack"
         component={WorkoutsStackNavigator}
         options={{
-          title: "Workouts",
+          title: "Antrenman",
           tabBarIcon: ({ focused, color, size }) => {
             return (
               <MaterialIcons name="fitness-center" size={size} color={color} />
@@ -60,7 +60,7 @@ const TabNavigator = () => {
         name="MealsStack"
         component={MealsStackNavigator}
         options={{
-          title: "Meals",
+          title: "Beslenme",
           tabBarIcon: ({ focused, color, size }) => {
             return (
               <MaterialCommunityIcons
@@ -76,7 +76,7 @@ const TabNavigator = () => {
         name="TrackingStack"
         component={TrackingStackNavigator}
         options={{
-          title: "Tracking",
+          title: "Ölçüler",
           tabBarIcon: ({ focused, color, size }) => {
             return <AntDesign name="barschart" size={size} color={color} />;
           },
@@ -86,7 +86,7 @@ const TabNavigator = () => {
         name="GoalsStack"
         component={GoalsStackNavigator}
         options={{
-          title: "Goals",
+          title: "Hedefler",
           tabBarIcon: ({ focused, color, size }) => {
             return <Feather name="target" size={size} color={color} />;
           },

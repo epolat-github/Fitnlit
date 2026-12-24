@@ -39,7 +39,13 @@ const GoalsStackNavigator = () => {
         headerShadowVisible: false,
       }}
     >
-      <GoalsStack.Screen name="Goals" component={Goals} />
+      <GoalsStack.Screen
+        name="Goals"
+        component={Goals}
+        options={{
+          title: "Hedefler",
+        }}
+      />
 
       <GoalsStack.Group
         screenOptions={({ navigation }) => ({

@@ -48,6 +48,7 @@ const TrackingStackNavigator = () => {
         name="Trackings"
         component={Trackings}
         options={{
+          title: "Ölçüler",
           headerStyle: {
             backgroundColor: colors.secondary,
           },
@@ -58,7 +59,7 @@ const TrackingStackNavigator = () => {
         name="UpdateMeasurements"
         component={UpdateMeasurements}
         options={({ navigation }) => ({
-          title: "Update Measurements",
+          title: "Ölçülerimi Güncelle",
           presentation: "modal",
           headerRight: () => (
             <Pressable onPress={navigation.goBack}>

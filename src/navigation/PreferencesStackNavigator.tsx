@@ -67,35 +67,35 @@ const PreferencesStackNavigator = () => {
         name="MyAccount"
         component={MyAccount}
         options={{
-          title: "My Account",
+          title: "Hesabım",
         }}
       />
       <PreferencesStack.Screen
         name="HelpAndSupport"
         component={HelpAndSupport}
         options={{
-          title: "Help & Support",
+          title: "Yardım & Destek",
         }}
       />
       <PreferencesStack.Screen
         name="TermsAndConditions"
         component={TermsAndConditions}
         options={{
-          title: "Terms & Conditions",
+          title: "Şartlar & Koşullar",
         }}
       />
       <PreferencesStack.Screen
         name="PrivacyPolicy"
         component={PrivacyPolicy}
         options={{
-          title: "Privacy Policy",
+          title: "Gizlilik Politikası",
         }}
       />
       <PreferencesStack.Screen
         name="DeleteAccount"
         component={DeleteAccount}
         options={{
-          title: "Delete Account",
+          title: "Hesabı Sil",
         }}
       />
     </PreferencesStack.Navigator>

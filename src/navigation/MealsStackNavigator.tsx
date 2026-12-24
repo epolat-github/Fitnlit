@@ -44,6 +44,7 @@ const MealsStackNavigator = () => {
         name="Meals"
         component={Meals}
         options={{
+          title: "Beslenme",
           headerTransparent: true,
           headerTintColor: "#fff",
           headerRight: () => (
