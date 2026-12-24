@@ -4,13 +4,16 @@ export interface LoginBody {
   rememberMe: boolean;
 }
 
+export interface Tokens {
+  /** The API spells it this way. */
+  acessToken: string;
+  refreshToken: string;
+  expirationDate: string;
+}
+
 export interface LoginResponse {
   mobileUserDTO: {
-    token: {
-      acessToken: string;
-      refreshToken: string;
-      expirationDate: string;
-    };
+    token: Tokens;
     isFirstLogin: boolean;
     userGroupName: string | null;
   };
@@ -41,7 +44,7 @@ export interface LogoutBody {
   userId?: string;
 }
 
-export interface GenerateForgotPasswordKeyBody {
+export interface EmailBody {
   email: string;
 }
 
@@ -50,10 +53,20 @@ export interface CheckForgotPasswordKeyBody {
   key: string;
 }
 
+export interface ActivateAccountBody {
+  email: string;
+  key: string;
+}
+
 export interface ResetPasswordByEmailBody {
   email: string;
+  key: string;
   password: string;
-  passwordConfirm: string;
+}
+
+export interface ChangePasswordBody {
+  oldPassword: string;
+  newPassword: string;
 }
 
 export interface DecodedAccessToken {

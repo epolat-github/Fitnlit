@@ -8,6 +8,8 @@ import React from "react";
 /**
  * Screen Imports
  */
+import { lightStatusBarOptions } from "./statusBarOptions";
+import ActivateAccount from "../screens/AuthScreens/ActivateAccount";
 import CheckForgotPasswordKey from "../screens/AuthScreens/CheckForgotPasswordKey";
 import ForgotPassword from "../screens/AuthScreens/ForgotPassword";
 import Login from "../screens/AuthScreens/Login";
@@ -17,24 +19,34 @@ import SetupNewPassword from "../screens/AuthScreens/SetupNewPassword";
 import SetupPassword from "../screens/AuthScreens/SetupPassword";
 import SuccessfulRegistration from "../screens/AuthScreens/SuccessfulRegistration";
 import { colors } from "../theme";
+import { GENDER } from "../types/auth.type";
 
 export type AuthStackParamList = {
   Onboarding: undefined;
-  Login: undefined;
+  Login: { email?: string } | undefined;
   Register: undefined;
-  ForgotPassword: undefined;
+  ForgotPassword: { email?: string } | undefined;
   CheckForgotPasswordKey: {
     email: string;
   };
   SetupNewPassword: {
     email: string;
+    key: string;
   };
   SetupPassword: {
     firstName: string;
     lastName: string;
     email: string;
+    gender: GENDER;
   };
-  SuccessfulRegistration: undefined;
+  ActivateAccount: {
+    email: string;
+    /** false when the user arrives from login with an older code */
+    isCodeJustSent: boolean;
+  };
+  SuccessfulRegistration: {
+    email: string;
+  };
 };
 
 export type AuthStackNavigationType<T extends keyof AuthStackParamList> =
@@ -65,7 +77,7 @@ const AuthNavigator = () => {
         name="Onboarding"
         component={Onboarding}
         options={{
-          statusBarStyle: "light",
+          ...lightStatusBarOptions,
           headerShown: false,
         }}
       />
@@ -113,10 +125,17 @@ const AuthNavigator = () => {
         }}
       />
       <AuthStack.Screen
+        name="ActivateAccount"
+        component={ActivateAccount}
+        options={{
+          title: "",
+        }}
+      />
+      <AuthStack.Screen
         name="SuccessfulRegistration"
         component={SuccessfulRegistration}
         options={{
-          statusBarStyle: "light",
+          ...lightStatusBarOptions,
           title: "",
           headerShown: false,
           animation: "fade",

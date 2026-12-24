@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 import {
@@ -15,6 +14,12 @@ import {
   UpdateProfileRequest,
 } from "../types/auth.type";
 import { Profile } from "../types/user.type";
+import {
+  endSession,
+  getSession,
+  restoreSession,
+  startSession,
+} from "../utils/session";
 import { RootState } from "../utils/store";
 
 export interface AuthState {
@@ -40,17 +45,15 @@ export const loginAction = createAsyncThunk(
 
     const {
       mobileUserDTO: {
-        token: { acessToken },
+        token: { acessToken, refreshToken },
       },
     } = response;
 
-    await thunkAPI.dispatch(getProfileAction(acessToken)).unwrap();
+    const profile = await getProfile(acessToken);
 
-    AsyncStorage.setItem("token", acessToken);
+    await startSession({ accessToken: acessToken, refreshToken });
 
-    return {
-      accessToken: acessToken,
-    };
+    return { profile, accessToken: acessToken };
   },
 );
 
@@ -77,13 +80,15 @@ export const logoutAction = createAsyncThunk(
 
     const { accessToken } = state.auth;
 
-    if (accessToken) {
-      await logout(accessToken, notificationToken);
+    try {
+      if (accessToken) {
+        await logout(accessToken, notificationToken);
+      }
+    } finally {
+      // the local session ends even if the server cannot be reached
+      await endSession();
+      thunkAPI.dispatch(resetState());
     }
-
-    thunkAPI.dispatch(resetState());
-
-    AsyncStorage.removeItem("token");
 
     return true;
   },
@@ -118,12 +123,28 @@ export const updateProfileAction = createAsyncThunk(
 export const restoreProfileAction = createAsyncThunk(
   "auth/restoreProfileAction",
   async (_, thunkAPI) => {
-    const token = await AsyncStorage.getItem("token");
+    const session = await restoreSession();
 
-    if (token) {
-      const profile = await getProfile(token);
+    if (session) {
+      try {
+        const profile = await getProfile(session.accessToken);
 
-      return { profile, token };
+        // the token may have been renewed while fetching the profile
+        return {
+          profile,
+          token: getSession()?.accessToken ?? session.accessToken,
+        };
+      } catch (err: any) {
+        // an expired session has already been ended and announced
+        if (err?.status === 401) return;
+
+        if (err?.status === 403) {
+          await endSession();
+          return;
+        }
+
+        throw err;
+      }
     }
   },
 );
@@ -138,7 +159,7 @@ export const deleteAccountAction = createAsyncThunk(
     if (accessToken) {
       const result = await deleteAccount(notificationToken, accessToken);
 
-      AsyncStorage.removeItem("token");
+      await endSession();
       thunkAPI.dispatch(resetState());
 
       return result;
@@ -155,6 +176,9 @@ export const authSlice = createSlice({
       state.profile = action.payload;
       state.isLoading = false;
     },
+    setAccessToken: (state, action: PayloadAction<string>) => {
+      state.accessToken = action.payload;
+    },
     setIsLoggedIn: (state, action: PayloadAction<boolean>) => {
       state.isLoggedIn = action.payload;
     },
@@ -165,12 +189,8 @@ export const authSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(loginAction.fulfilled, (state, action) => {
-        const { accessToken } = action.payload;
-        state.accessToken = accessToken;
-      })
-      .addCase(loginAction.rejected, (state, action) => {
-        const error = action.error;
-        console.log("Login error: ", error);
+        state.profile = action.payload.profile;
+        state.accessToken = action.payload.accessToken;
       })
       .addCase(logoutAction.fulfilled, (state, action) => {
         state.profile = null;
@@ -190,7 +210,8 @@ export const authSlice = createSlice({
 /**
  * Action exports
  */
-export const { setUser, resetState, setIsLoggedIn } = authSlice.actions;
+export const { setUser, resetState, setAccessToken, setIsLoggedIn } =
+  authSlice.actions;
 
 /**
  * Selectors

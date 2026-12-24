@@ -23,3 +23,21 @@ export const decodeAccessToken = (token: string) => {
     expiry: decoded.exp,
   };
 };
+
+/**
+ * The API expects passwords as Base64 of their UTF-8 bytes. This is a wire
+ * format, not encryption.
+ */
+export const encodePassword = (password: string) =>
+  btoa(String.fromCharCode(...new TextEncoder().encode(password)));
+
+/**
+ * Older API versions answer a wrong password and an unactivated account with
+ * the same code, so the message is checked as well.
+ */
+export const isNotActivatedError = (error?: {
+  code?: string;
+  message?: string;
+}) =>
+  error?.code === "Login-NotActivated-403" ||
+  error?.message === "Hesap onayı için mailinizi kontrol edin!";

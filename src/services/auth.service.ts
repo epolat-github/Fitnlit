@@ -1,7 +1,9 @@
 import {
+  ActivateAccountBody,
+  ChangePasswordBody,
   CheckForgotPasswordKeyBody,
   DeleteAccountRequest,
-  GenerateForgotPasswordKeyBody,
+  EmailBody,
   LoginBody,
   LoginResponse,
   LogoutBody,
@@ -11,231 +13,112 @@ import {
 } from "../types/auth.type";
 import { ApiError } from "../types/general.type";
 import { Profile } from "../types/user.type";
-import { decodeAccessToken } from "../utils/auth";
-import { API_URL } from "../utils/config";
+import { decodeAccessToken, encodePassword } from "../utils/auth";
+import { request } from "../utils/fetch";
 
-export const login = async (body: LoginBody) => {
-  const url = `${API_URL}/AuthMobile/LoginMobile`;
-
-  const response = await fetch(url, {
+export const login = (body: LoginBody) =>
+  request<LoginResponse>("/AuthMobile/LoginMobile", {
     method: "POST",
-    body: JSON.stringify(body),
-    headers: {
-      "Content-Type": "application/json",
+    body: { ...body, password: encodePassword(body.password) },
+  });
+
+export const register = (body: RegisterBody) =>
+  request<ApiError>("/AuthMobile/RegisterMobile", {
+    method: "POST",
+    body: {
+      ...body,
+      password: encodePassword(body.password),
+      passwordConfirm: encodePassword(body.passwordConfirm),
     },
   });
 
-  const data = await response.json();
+export const activateAccount = (body: ActivateAccountBody) =>
+  request<ApiError>("/UserAppRoleRel/ActivateUser", { method: "POST", body });
 
-  if (!response.ok) {
-    throw new Error(
-      (data as ApiError).message || "Unknown error when logging in.",
-    );
-  }
-
-  return data as LoginResponse;
-};
-
-export const register = async (body: RegisterBody) => {
-  const url = `${API_URL}/AuthMobile/RegisterMobile`;
-
-  const response = await fetch(url, {
+export const resendActivationCode = (body: EmailBody) =>
+  request<ApiError>("/AuthMobile/ResendActivationCode", {
     method: "POST",
-    body: JSON.stringify(body),
-    headers: {
-      "Content-Type": "application/json",
-    },
+    body,
   });
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      (data as ApiError).message || "Unknown error when registering.",
-    );
-  }
-
-  return data;
-};
-
-export const logout = async (token: string, pushNotificationToken?: string) => {
-  const url = `${API_URL}/AuthMobile/LogoutMobile`;
-
-  const { id } = decodeAccessToken(token);
-
+export const logout = (token: string, pushNotificationToken?: string) => {
   const body: LogoutBody = {
     phoneNotifToken: pushNotificationToken,
-    userId: id,
+    userId: decodeAccessToken(token).id,
   };
 
-  const response = await fetch(url, {
+  return request<ApiError>("/AuthMobile/LogoutMobile", {
     method: "POST",
-    body: JSON.stringify(body),
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    body,
+    token,
   });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      (data as ApiError).message || "Unknown error when logging out.",
-    );
-  }
-
-  return data;
 };
 
-export const generateForgotPasswordKey = async (
-  body: GenerateForgotPasswordKeyBody,
-) => {
-  const url = `${API_URL}/AuthMobile/GenerateForgotPasswordKey`;
-
-  const response = await fetch(url, {
+export const generateForgotPasswordKey = (body: EmailBody) =>
+  request<ApiError>("/AuthMobile/GenerateForgotPasswordKey", {
     method: "POST",
-    body: JSON.stringify(body),
-    headers: {
-      "Content-Type": "application/json",
-    },
+    body,
   });
 
-  if (!response.ok) {
-    return Promise.reject({
-      message: "Generate forgot password key error",
-    });
-  }
-
-  const data = await response.json();
-
-  return data;
-};
-
-export const checkForgotPasswordKey = async (
-  body: CheckForgotPasswordKeyBody,
-) => {
-  const url = `${API_URL}/AuthMobile/CheckForgotPasswordKey`;
-
-  const response = await fetch(url, {
+export const checkForgotPasswordKey = (body: CheckForgotPasswordKeyBody) =>
+  request<ApiError>("/AuthMobile/CheckForgotPasswordKey", {
     method: "POST",
-    body: JSON.stringify(body),
-    headers: {
-      "Content-Type": "application/json",
-    },
+    body,
   });
 
-  if (!response.ok) {
-    return Promise.reject({
-      message: "Check forgot password key error",
-    });
-  }
+/**
+ * This endpoint decodes the password before saving it. Older API versions only
+ * accept the Base64 text at login, so encoding twice keeps the two matching.
+ * Newer versions accept both; drop one encoding once the live API is updated.
+ */
+export const resetPasswordByEmail = (body: ResetPasswordByEmailBody) => {
+  const password = encodePassword(encodePassword(body.password));
 
-  const data = await response.json();
-
-  return data;
-};
-
-export const resetPasswordByEmail = async (body: ResetPasswordByEmailBody) => {
-  const url = `${API_URL}/AuthMobile/ResetPasswordByEmail`;
-
-  const response = await fetch(url, {
+  return request<ApiError>("/AuthMobile/ResetPasswordByEmail", {
     method: "POST",
-    body: JSON.stringify(body),
-    headers: {
-      "Content-Type": "application/json",
-    },
+    body: { ...body, password, passwordConfirm: password },
   });
-
-  if (!response.ok) {
-    return Promise.reject({
-      message: "Reset password by email error",
-    });
-  }
-
-  const data = await response.json();
-
-  return data;
 };
 
-export const getProfile = async (token: string) => {
+export const changePassword = (body: ChangePasswordBody, token: string) => {
+  const newPassword = encodePassword(body.newPassword);
+
+  return request<ApiError>("/Auth/ChangePassword", {
+    method: "POST",
+    body: {
+      userId: decodeAccessToken(token).id,
+      oldPassword: encodePassword(body.oldPassword),
+      newPassword,
+      newPasswordAgain: newPassword,
+    },
+    token,
+  });
+};
+
+export const getProfile = (token: string) => {
   const { id } = decodeAccessToken(token);
 
-  const url = `${API_URL}/AuthMobile/GetProfileDetails?UserId=${id}`;
-
-  const response = await fetch(url, {
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+  return request<Profile>(`/AuthMobile/GetProfileDetails?UserId=${id}`, {
+    token,
   });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      (data as ApiError).message || "Unknown error when fetching profile.",
-    );
-  }
-
-  return data as Profile;
 };
 
-export const updateProfile = async (
-  body: UpdateProfileRequest,
-  token: string,
-) => {
-  const url = `${API_URL}/AuthMobile/UpdateProfileDetails`;
-
-  const response = await fetch(url, {
+export const updateProfile = (body: UpdateProfileRequest, token: string) =>
+  request<Profile>("/AuthMobile/UpdateProfileDetails", {
     method: "POST",
-    body: JSON.stringify(body),
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    body,
+    token,
   });
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      (data as ApiError).message || "Unknown error when updating profile.",
-    );
-  }
-
-  return data as Profile;
-};
-
-export const deleteAccount = async (
-  notificationToken: string,
-  token: string,
-) => {
-  const url = `${API_URL}/AuthMobile/DeleteUserMobile`;
-
-  const { id } = decodeAccessToken(token);
-
+export const deleteAccount = (notificationToken: string, token: string) => {
   const body: DeleteAccountRequest = {
     phoneNotifToken: notificationToken,
-    userId: id,
+    userId: decodeAccessToken(token).id,
   };
 
-  const response = await fetch(url, {
+  return request<ApiError>("/AuthMobile/DeleteUserMobile", {
     method: "POST",
-    body: JSON.stringify(body),
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    body,
+    token,
   });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      (data as ApiError).message || "Unknown error when deleting account.",
-    );
-  }
-
-  return data;
 };

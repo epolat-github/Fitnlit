@@ -8,7 +8,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   withSpring,
@@ -51,6 +51,7 @@ export const SnackbarContextProvider = ({
 }: SnackbarContextProviderProps) => {
   const [text, setText] = useState<string>("");
   const [isShown, setIsShown] = useState<boolean>(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [variant, setVariant] = useState<SnackbarVariants>("default");
 
   const runHaptics = (variant: SnackbarVariants) => {
@@ -74,6 +75,8 @@ export const SnackbarContextProvider = ({
     (textInput: string, options?: SnackbarOptions) => {
       const { duration = 3000, variant = "default" } = options || {};
 
+      // stay visible above an open keyboard
+      setKeyboardHeight(Keyboard.metrics()?.height ?? 0);
       setVariant(variant);
       setIsShown(true);
       setText(textInput);
@@ -132,7 +135,7 @@ export const SnackbarContextProvider = ({
     return {
       transform: [
         {
-          translateY: withSpring(isShown ? -50 : 60, {
+          translateY: withSpring(isShown ? -(keyboardHeight || 50) : 60, {
             damping: 15, // Daha büyük → daha az zıplama
             stiffness: 120, // Daha küçük → daha yumuşak ve yavaş
           }),

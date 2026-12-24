@@ -9,10 +9,18 @@ import React, { useCallback, useEffect } from "react";
  */
 import AuthNavigator from "./AuthNavigator";
 import TabNavigator from "./TabNavigator";
+import { useSnackbarContext } from "../context/SnackbarContext";
 import { useAppDispatch } from "../hooks/useAppDispatch";
 import { useAppSelector } from "../hooks/useAppSelector";
 import { selectIsLoading } from "../slices/appStateSlice";
-import { restoreProfileAction, selectProfile } from "../slices/authSlice";
+import {
+  resetState,
+  restoreProfileAction,
+  selectProfile,
+  setAccessToken,
+} from "../slices/authSlice";
+import { SESSION_EXPIRED_MESSAGE } from "../utils/fetch";
+import { subscribeToSession } from "../utils/session";
 // import { BASE_WEBSITE_URL } from "../config";
 // import type { IRootState } from "../reducers";
 // import { Profile } from "../services/authService.types";
@@ -25,6 +33,7 @@ import { restoreProfileAction, selectProfile } from "../slices/authSlice";
 
 const MainNavigationContainer = () => {
   const dispatch = useAppDispatch();
+  const { showSnackbar } = useSnackbarContext();
   const profile = useAppSelector(selectProfile);
   const isLoading = useAppSelector(selectIsLoading);
 
@@ -33,22 +42,36 @@ const MainNavigationContainer = () => {
     PlayfairDisplaySemiBold: require("../../assets/fonts/PlayfairDisplay-SemiBold.ttf"),
   });
 
-  const initApp = useCallback(async () => {
-    try {
-      // first, wait for the fonts to be loaded
-      if (fontsLoaded) {
-        await dispatch(restoreProfileAction()).unwrap();
+  useEffect(
+    () =>
+      subscribeToSession({
+        onRefreshed: (accessToken) => dispatch(setAccessToken(accessToken)),
+        onExpired: () => {
+          dispatch(resetState());
+          showSnackbar(SESSION_EXPIRED_MESSAGE, {
+            variant: "error",
+            duration: 5000,
+          });
+        },
+      }),
+    [dispatch, showSnackbar],
+  );
 
-        // TODO find better way
-        setTimeout(() => {
-          SplashScreen.hideAsync();
-        }, 0);
-      }
+  const initApp = useCallback(async () => {
+    // first, wait for the fonts to be loaded
+    if (!fontsLoaded) return;
+
+    try {
+      await dispatch(restoreProfileAction()).unwrap();
     } catch (err: any) {
-      // TODO logout on 401
-      console.log(err);
+      showSnackbar(err?.message, { variant: "error" });
+    } finally {
+      // TODO find better way
+      setTimeout(() => {
+        SplashScreen.hideAsync();
+      }, 0);
     }
-  }, [dispatch, fontsLoaded]);
+  }, [dispatch, fontsLoaded, showSnackbar]);
 
   useEffect(() => {
     initApp();

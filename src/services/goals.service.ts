@@ -1,58 +1,22 @@
 import { ApiError } from "../types/general.type";
 import { GoalsResponse, UpdateGoalRequest } from "../types/goals.type";
 import { decodeAccessToken } from "../utils/auth";
-import { API_URL } from "../utils/config";
+import { request } from "../utils/fetch";
 
-export const getGoals = async (token: string) => {
+export const getGoals = (token: string) => {
   const { id } = decodeAccessToken(token);
 
-  const url = `${API_URL}/UserGoalRel/WeeklyUserGoal?UserId=${id}`;
-
-  const response = await fetch(url, {
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+  return request<GoalsResponse>(`/UserGoalRel/WeeklyUserGoal?UserId=${id}`, {
+    token,
   });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      (data as ApiError).message || "Unknown error when fetching goals.",
-    );
-  }
-
-  return data as GoalsResponse;
 };
 
-export const updateGoal = async (
+export const updateGoal = (
   body: Omit<UpdateGoalRequest, "userId">,
   token: string,
-) => {
-  const { id } = decodeAccessToken(token);
-
-  const url = `${API_URL}/UserGoalRel/Upsert`;
-
-  const response = await fetch(url, {
+) =>
+  request<ApiError>("/UserGoalRel/Upsert", {
     method: "POST",
-    body: JSON.stringify({
-      ...body,
-      userId: id,
-    }),
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    body: { ...body, userId: decodeAccessToken(token).id },
+    token,
   });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      (data as ApiError).message || "Unknown error when updating a goal.",
-    );
-  }
-
-  return data;
-};
