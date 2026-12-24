@@ -1,4 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
+import moment from "moment";
 import { useEffect } from "react";
 import { ScrollView, Text, View } from "react-native";
 
@@ -7,16 +8,26 @@ import ActiveProgramCard from "../../../components/Home/ActiveProgramCard";
 import GoalTrackingSection from "../../../components/Home/GoalTrackingSection";
 import NumberOverviewSection from "../../../components/Home/NumberOverviewSection";
 import NutritionGoalsSection from "../../../components/NutritionGoalsSection";
+import QueryFallback from "../../../components/QueryFallback";
 import { useAppSelector } from "../../../hooks/useAppSelector";
 import { HomeStackNavigationType } from "../../../navigation/HomeStackNavigator";
+import { useGoals } from "../../../queries/goals";
+import { useHome } from "../../../queries/home";
 import { selectProfile } from "../../../slices/authSlice";
 import { spacing } from "../../../theme";
-import { NutritionGoalData } from "../../../types/nutrition.type";
 import { generateNutritionGoalData } from "../../../utils/nutrition";
 
 const Home = () => {
   const user = useAppSelector(selectProfile);
   const navigation = useNavigation<HomeStackNavigationType<"Home">>();
+
+  const { data: home, error: homeError, refetch: refetchHome } = useHome();
+  const {
+    data: goals,
+    dataUpdatedAt: goalsUpdatedAt,
+    error: goalsError,
+    refetch: refetchGoals,
+  } = useGoals();
 
   useEffect(() => {
     if (!user) {
@@ -33,21 +44,44 @@ const Home = () => {
     navigation.navigate("ProgramSelector");
   };
 
-  const generateRandom = (min: number, max: number) =>
-    Math.floor(Math.random() * (max - min + 1)) + min;
+  if (!home || !goals) {
+    return (
+      <>
+        <FocusAwareStatusBar style="dark" />
+        <QueryFallback
+          error={homeError ?? goalsError}
+          onRetry={() => {
+            if (!home) refetchHome();
+            if (!goals) refetchGoals();
+          }}
+        />
+      </>
+    );
+  }
 
-  const nutritionGoalData: NutritionGoalData = generateNutritionGoalData({
-    calorieGoal: 2500,
-    currentCalorie: generateRandom(500, 2500),
-    carbGoal: 180,
-    currentCarb: generateRandom(10, 180),
-    fatGoal: 150,
-    currentFat: generateRandom(10, 150),
-    proteinGoal: 120,
-    currentProtein: generateRandom(10, 120),
-    fibreGoal: 200,
-    currentFibre: generateRandom(10, 200),
+  // The day the values were read on. This screen stays open overnight, and the
+  // new day only counts once its values have arrived.
+  const todayIndex = (moment(goalsUpdatedAt).day() + 6) % 7;
+
+  const { nutrition } = goals;
+
+  const nutritionGoalData = generateNutritionGoalData({
+    calorieGoal: nutrition.totalCal,
+    currentCalorie: nutrition.tkcal[todayIndex],
+    carbGoal: nutrition.totalCarbonhydrate,
+    currentCarb: nutrition.carbonhydrate[todayIndex],
+    fatGoal: nutrition.totalFat,
+    currentFat: nutrition.fat[todayIndex],
+    proteinGoal: nutrition.totalProtein,
+    currentProtein: nutrition.protein[todayIndex],
+    fibreGoal: nutrition.totalFibre,
+    currentFibre: nutrition.fibre[todayIndex],
   });
+
+  const achievedGoalCount = home.achievedGoalDTOs.reduce(
+    (total, { count }) => total + count,
+    0,
+  );
 
   return (
     <ScrollView
@@ -56,10 +90,14 @@ const Home = () => {
       }}
     >
       <FocusAwareStatusBar style="dark" />
-      <NumberOverviewSection />
+      <NumberOverviewSection
+        currentProgramDay={home.currentProgramDay}
+        workoutDayCount={home.workoutDayCount}
+        achievedGoalCount={achievedGoalCount}
+      />
       <ActiveProgramCard
         onChangePress={navigateToProgramSelector}
-        name="Glute Burning Heavy Workout"
+        name={home.workoutName || "Aktif programınız yok"}
       />
 
       {/* Nutrition Goals Section */}
@@ -79,7 +117,7 @@ const Home = () => {
           Beslenme Hedefleri
         </Text>
 
-        <NutritionGoalsSection data={nutritionGoalData} />
+        <NutritionGoalsSection data={nutritionGoalData} showCurrentCalorie />
       </View>
 
       <View
@@ -96,7 +134,14 @@ const Home = () => {
         >
           Günlük Hedef Takibi
         </Text>
-        <GoalTrackingSection />
+        <GoalTrackingSection
+          water={goals.water[todayIndex]}
+          step={goals.step[todayIndex]}
+          sleep={goals.sleep[todayIndex]}
+          onWaterPress={() => navigation.navigate("WaterGoalDetail")}
+          onStepPress={() => navigation.navigate("StepGoalDetail")}
+          onSleepPress={() => navigation.navigate("SleepGoalDetail")}
+        />
       </View>
     </ScrollView>
   );

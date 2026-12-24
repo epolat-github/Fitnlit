@@ -4,9 +4,14 @@ import {
   createNativeStackNavigator,
 } from "@react-navigation/native-stack";
 
+import { goalModalOptions } from "./GoalsStackNavigator";
 import PreferencesStackNavigator from "./PreferencesStackNavigator";
 import ProgramsStackNavigator from "./ProgramsStackNavigator";
+import { lightStatusBarOptions } from "./statusBarOptions";
 import HomeHeader from "../components/HomeHeader";
+import SleepGoalDetail from "../screens/GoalsScreens/SleepGoalDetail";
+import StepGoalDetail from "../screens/GoalsScreens/StepGoalDetail";
+import WaterGoalDetail from "../screens/GoalsScreens/WaterGoalDetail";
 import Home from "../screens/HomeScreens/Home";
 import ProgramSelector from "../screens/HomeScreens/ProgramSelector";
 
@@ -15,6 +20,9 @@ export type HomeStackParamList = {
   PreferencesStack: undefined;
   ProgramsStack: undefined;
   ProgramSelector: undefined;
+  WaterGoalDetail: undefined;
+  StepGoalDetail: undefined;
+  SleepGoalDetail: undefined;
 };
 
 export type HomeStackNavigationType<T extends keyof HomeStackParamList> =
@@ -63,6 +71,30 @@ const HomeStackNavigator = () => {
           sheetAllowedDetents: [0.3, 0.5],
         }}
       />
+
+      <HomeStack.Group
+        screenOptions={(props) => ({
+          ...goalModalOptions(props),
+          // the native header instead of HomeHeader
+          header: undefined,
+        })}
+      >
+        <HomeStack.Screen
+          name="WaterGoalDetail"
+          component={WaterGoalDetail}
+          options={{ ...lightStatusBarOptions, title: "Water Goal" }}
+        />
+        <HomeStack.Screen
+          name="StepGoalDetail"
+          component={StepGoalDetail}
+          options={{ ...lightStatusBarOptions, title: "Step Goal" }}
+        />
+        <HomeStack.Screen
+          name="SleepGoalDetail"
+          component={SleepGoalDetail}
+          options={{ ...lightStatusBarOptions, title: "Sleep Goal" }}
+        />
+      </HomeStack.Group>
     </HomeStack.Navigator>
   );
 };

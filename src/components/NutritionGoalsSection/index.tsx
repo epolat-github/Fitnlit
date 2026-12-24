@@ -7,10 +7,13 @@ import ProgressBar from "../ProgressBar";
 
 interface NutritionGoalsSectionType {
   data: NutritionGoalData;
+  /** Adds the calories taken so far to the title. */
+  showCurrentCalorie?: boolean;
 }
 
 const NutritionGoalsSection: React.FC<NutritionGoalsSectionType> = ({
   data,
+  showCurrentCalorie = false,
 }) => {
   const { width } = useWindowDimensions();
 
@@ -28,7 +31,11 @@ const NutritionGoalsSection: React.FC<NutritionGoalsSectionType> = ({
         containerStyle={{
           width: "100%",
         }}
-        title="Calorie Goal"
+        title={
+          showCurrentCalorie
+            ? `Kalori Hedefi · ${currentCalorie} kcal alındı`
+            : "Kalori Hedefi"
+        }
       />
 
       <View
@@ -43,7 +50,7 @@ const NutritionGoalsSection: React.FC<NutritionGoalsSectionType> = ({
             key={`nutrition-goal-${index}`}
             style={{
               alignItems: "center",
-              gap: spacing.medium,
+              gap: spacing.tiny,
             }}
           >
             <Text style={{ color: nutritionGoal.color }}>

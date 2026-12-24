@@ -1,6 +1,7 @@
 import Feather from "@expo/vector-icons/Feather";
 import { RouteProp } from "@react-navigation/native";
 import {
+  NativeStackNavigationOptions,
   NativeStackNavigationProp,
   createNativeStackNavigator,
 } from "@react-navigation/native-stack";
@@ -27,6 +28,22 @@ export type GoalsStackNavigationType<T extends keyof GoalsStackParamList> =
 export type GoalsStackNavigationRouteProp<T extends keyof GoalsStackParamList> =
   RouteProp<GoalsStackParamList, T>;
 
+/** The goal details also open from the home screen, in its own stack. */
+export const goalModalOptions = ({
+  navigation,
+}: {
+  navigation: { goBack: () => void };
+}): NativeStackNavigationOptions => ({
+  presentation: "modal",
+  headerTransparent: true,
+  headerTintColor: "#fff",
+  headerRight: () => (
+    <Pressable onPress={navigation.goBack}>
+      <Feather name="x" color="#fff" size={22} />
+    </Pressable>
+  ),
+});
+
 const GoalsStack = createNativeStackNavigator<GoalsStackParamList>();
 
 const GoalsStackNavigator = () => {
@@ -48,18 +65,7 @@ const GoalsStackNavigator = () => {
         }}
       />
 
-      <GoalsStack.Group
-        screenOptions={({ navigation }) => ({
-          presentation: "modal",
-          headerTransparent: true,
-          headerTintColor: "#fff",
-          headerRight: () => (
-            <Pressable onPress={navigation.goBack}>
-              <Feather name="x" color="#fff" size={22} />
-            </Pressable>
-          ),
-        })}
-      >
+      <GoalsStack.Group screenOptions={goalModalOptions}>
         <GoalsStack.Screen
           name="WaterGoalDetail"
           component={WaterGoalDetail}

@@ -2,11 +2,23 @@ import { View } from "react-native";
 
 import GoalItem from "../../GoalItem";
 
-const WATER_USAGE = 1500;
-const STEP_COUNT = 13000;
-const SLEEP_HOURS = 8;
+interface GoalTrackingSectionProps {
+  water: number;
+  step: number;
+  sleep: number;
+  onWaterPress: () => void;
+  onStepPress: () => void;
+  onSleepPress: () => void;
+}
 
-const GoalTrackingSection = () => {
+const GoalTrackingSection: React.FC<GoalTrackingSectionProps> = ({
+  water,
+  step,
+  sleep,
+  onWaterPress,
+  onStepPress,
+  onSleepPress,
+}) => {
   return (
     <View
       style={{
@@ -16,21 +28,24 @@ const GoalTrackingSection = () => {
     >
       <GoalItem
         title="Su"
-        value={`${WATER_USAGE} ml`}
+        value={`${water} ml`}
         image={require("../../../../assets/images/shared/water-with-lemon.png")}
         index={0}
+        onPress={onWaterPress}
       />
       <GoalItem
         title="Adım"
-        value={STEP_COUNT}
+        value={step}
         image={require("../../../../assets/images/shared/step-count.png")}
         index={1}
+        onPress={onStepPress}
       />
       <GoalItem
         title="Uyku"
-        value={`${SLEEP_HOURS} saat`}
+        value={`${sleep} saat`}
         image={require("../../../../assets/images/shared/bed.png")}
         index={2}
+        onPress={onSleepPress}
       />
     </View>
   );

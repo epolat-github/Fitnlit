@@ -3,10 +3,13 @@ import { ScrollView, Text, View } from "react-native";
 
 import Button from "../../../components/Button";
 import { HomeStackNavigationType } from "../../../navigation/HomeStackNavigator";
+import { useHome } from "../../../queries/home";
 import { spacing } from "../../../theme";
 
 const ProgramSelector = () => {
   const navigation = useNavigation<HomeStackNavigationType<"Home">>();
+
+  const { data: home } = useHome();
 
   return (
     <View
@@ -22,7 +25,9 @@ const ProgramSelector = () => {
           fontWeight: "bold",
         }}
       >
-        Güncel programınız: Glute Burning Heavy Workout
+        {home?.workoutName
+          ? `Güncel programınız: ${home.workoutName}`
+          : "Aktif programınız yok"}
       </Text>
 
       <Button

@@ -47,7 +47,8 @@ const DonutChart: React.FC<DonutChartType> = (props) => {
   }, [animationProgress]);
 
   const animatedProps = useAnimatedProps(() => {
-    const percentage = value / maxValue;
+    // above the target the ring stays full instead of opening again
+    const percentage = Math.min(value / maxValue, 1);
 
     const targetStrokeDashoffset = circumference * (1 - percentage);
 

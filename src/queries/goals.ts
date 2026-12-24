@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { HOME_KEY } from "./home";
 import useSessionUser from "./useSessionUser";
 import { getGoals, updateGoal } from "../services/goals.service";
 import { UpdateGoalRequest } from "../types/goals.type";
@@ -30,6 +31,8 @@ export const useUpdateGoal = () => {
     // after a failure too: the server may have saved it before the answer was lost
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: [GOALS_KEY] });
+      // counts the reached goals
+      queryClient.invalidateQueries({ queryKey: [HOME_KEY] });
     },
   });
 };

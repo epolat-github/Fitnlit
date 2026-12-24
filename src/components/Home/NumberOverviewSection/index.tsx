@@ -2,27 +2,26 @@ import { StyleSheet, Text, View, ViewStyle } from "react-native";
 
 import { colors, spacing } from "../../../theme";
 
-const DATA = [
-  {
-    number: 13,
-    text: "gün antrenman yapıldı",
-  },
-  {
-    number: 38,
-    text: "saat antrenman yapıldı",
-  },
-  {
-    number: 16,
-    text: "hedefe başarıyla ulaşıldı",
-  },
-];
-
 interface NumberOverviewSectionType {
+  currentProgramDay: number | null;
+  workoutDayCount: number;
+  achievedGoalCount: number;
   containerStyle?: ViewStyle;
 }
 
 const NumberOverviewSection: React.FC<NumberOverviewSectionType> = (props) => {
-  const { containerStyle } = props;
+  const {
+    currentProgramDay,
+    workoutDayCount,
+    achievedGoalCount,
+    containerStyle,
+  } = props;
+
+  const items = [
+    { number: currentProgramDay ?? "–", text: "program günü" },
+    { number: workoutDayCount, text: "gün antrenman yapıldı" },
+    { number: achievedGoalCount, text: "hedefe başarıyla ulaşıldı" },
+  ];
 
   return (
     <View
@@ -35,7 +34,7 @@ const NumberOverviewSection: React.FC<NumberOverviewSectionType> = (props) => {
         containerStyle,
       ]}
     >
-      {DATA.map((data, index) => (
+      {items.map((item, index) => (
         <View
           key={`item-${index}`}
           style={{
@@ -61,7 +60,7 @@ const NumberOverviewSection: React.FC<NumberOverviewSectionType> = (props) => {
                 fontSize: 22,
               }}
             >
-              {data.number}
+              {item.number}
             </Text>
             <Text
               style={{
@@ -73,11 +72,11 @@ const NumberOverviewSection: React.FC<NumberOverviewSectionType> = (props) => {
                 textAlignVertical: "center",
               }}
             >
-              {data.text}
+              {item.text}
             </Text>
           </View>
 
-          {index !== DATA.length - 1 && (
+          {index !== items.length - 1 && (
             <View
               style={{
                 marginHorizontal: spacing.tiny,
