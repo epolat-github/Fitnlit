@@ -6,7 +6,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { spacing } from "../../theme";
-import { DAYS_SHORT_EN } from "../../utils/date";
+import { DAYS_SHORT_EN, DAYS_SHORT_TR } from "../../utils/date";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -117,7 +117,7 @@ const DaySelector: React.FC<DaySelectorType> = (props) => {
         paddingHorizontal: spacing.medium,
       }}
     >
-      {DAYS_SHORT_EN.map((day, index) => (
+      {DAYS_SHORT_TR.map((day, index) => (
         <DayButton
           key={`day-${index}`}
           day={day}

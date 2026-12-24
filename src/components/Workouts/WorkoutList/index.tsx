@@ -13,7 +13,7 @@ import DayItem from "./DayItem";
 import { WEEKLY_PROGRAM } from "../../../mockupData";
 import { WorkoutsStackNavigationType } from "../../../navigation/WorkoutsStackNavigator";
 import { spacing } from "../../../theme";
-import { DAYS_LONG_EN } from "../../../utils/date";
+import { DAYS_LONG_EN, DAYS_LONG_TR } from "../../../utils/date";
 
 if (Platform.OS === "android") {
   if (UIManager.setLayoutAnimationEnabledExperimental) {
@@ -61,7 +61,7 @@ const WorkoutList = () => {
         gap: spacing.large,
       }}
     >
-      {DAYS_LONG_EN.map((day, index) => {
+      {DAYS_LONG_TR.map((day, index) => {
         return (
           <DayItem
             key={`day-${index}`}

@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import Octicons from "@expo/vector-icons/Octicons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo } from "react";
@@ -69,7 +70,7 @@ const WorkoutDayDetails = () => {
             fontWeight: "600",
           }}
         >
-          Equipments for the day
+          Bugün için gerekli ekipmanlar
         </Text>
         <View
           style={{
@@ -82,7 +83,7 @@ const WorkoutDayDetails = () => {
             <EquipmentItem
               key={`equipment-${index}`}
               text={EQUIPMENT_LIST[index]}
-              icon={<Ionicons name="barbell-outline" size={24} />}
+              icon={<Octicons name="dash" size={20} />}
             />
           ))}
         </View>
@@ -95,7 +96,7 @@ const WorkoutDayDetails = () => {
         }}
       >
         <Button
-          text="Start Workout"
+          text="Antrenmana Başla"
           textStyle={{
             fontWeight: "bold",
           }}
@@ -127,9 +128,9 @@ const WorkoutDayDetails = () => {
                 style={{ height: 30, width: 2, backgroundColor: "lightgray" }}
               />
               {index !== dayDetails.length - 1 ? (
-                <Text>60 seconds rest</Text>
+                <Text>60 saniye dinlenme</Text>
               ) : (
-                <Button text="Complete the Day" />
+                <Button text="Günü Tamamla" />
               )}
               <View
                 style={{ height: 30, width: 2, backgroundColor: "lightgray" }}

@@ -135,14 +135,12 @@ const DayItem: React.FC<DayItemType> = (props) => {
             color: isCurrentDay ? "#8B80F8" : "#000",
           }}
         >
-          {`${toFirstLetterCapital(day)}${
-            isCurrentDay ? " - current day" : ""
-          }`}
+          {`${toFirstLetterCapital(day)}${isCurrentDay ? " - bugün" : ""}`}
         </Text>
 
-        <Pressable onPress={navigateToExerciseList}>
+        {/* <Pressable onPress={navigateToExerciseList}>
           <Ionicons name="add-circle-outline" size={25} />
-        </Pressable>
+        </Pressable> */}
       </View>
 
       {isRestDay && (
