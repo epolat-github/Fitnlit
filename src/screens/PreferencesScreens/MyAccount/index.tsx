@@ -81,7 +81,7 @@ const MyAccount = () => {
 
       await dispatch(updateProfileAction(data)).unwrap();
 
-      showSnackbar("Profile updated.", {
+      showSnackbar("Bilgileriniz güncellendi", {
         variant: "success",
         duration: 5000,
       });
@@ -142,7 +142,7 @@ const MyAccount = () => {
         >
           {/* first name */}
           <View style={{ gap: spacing.small }}>
-            <Text style={{ color: "gray" }}>First Name</Text>
+            <Text style={{ color: "gray" }}>İsminiz</Text>
             <Controller
               name="firstName"
               control={control}
@@ -151,7 +151,7 @@ const MyAccount = () => {
                   onChangeText={onChange}
                   onBlur={onBlur}
                   value={value}
-                  placeholder="First name is required"
+                  placeholder="İsminiz gereklidir"
                   autoComplete="given-name"
                   maxLength={50}
                   error={errors.firstName?.message}
@@ -162,7 +162,7 @@ const MyAccount = () => {
 
           {/* last name */}
           <View style={{ gap: spacing.small }}>
-            <Text style={{ color: "gray" }}>Last name</Text>
+            <Text style={{ color: "gray" }}>Soyisminiz</Text>
             <Controller
               name="lastName"
               control={control}
@@ -171,7 +171,7 @@ const MyAccount = () => {
                   onChangeText={onChange}
                   onBlur={onBlur}
                   value={value}
-                  placeholder="Last name is required"
+                  placeholder="Soyismi gereklidir"
                   autoComplete="family-name"
                   maxLength={50}
                   error={errors.lastName?.message}
@@ -181,7 +181,7 @@ const MyAccount = () => {
           </View>
 
           {/* Birth Date */}
-          <View style={{ gap: spacing.small }}>
+          {/* <View style={{ gap: spacing.small }}>
             <Text style={{ color: "gray" }}>Birth Date</Text>
             <Controller
               name="birthDate"
@@ -197,16 +197,16 @@ const MyAccount = () => {
                 />
               )}
             />
-          </View>
+          </View> */}
 
           {/* Email */}
           <View style={{ gap: spacing.small }}>
-            <Text style={{ color: "gray" }}>Email</Text>
+            <Text style={{ color: "gray" }}>E-posta</Text>
             <TextInput value={profile.email} editable={false} />
           </View>
 
           <Button
-            text="Update Account"
+            text="Bilgileri Güncelle"
             onPress={handleSubmit(updateProfileHandler)}
             isLoading={isLoading}
             disabled={!isValid}

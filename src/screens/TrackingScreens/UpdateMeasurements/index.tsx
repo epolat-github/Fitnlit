@@ -197,7 +197,7 @@ const UpdateMeasurements = () => {
               fontWeight: "500",
             }}
           >
-            Progress Pictures
+            İlerleme Fotoğrafları
           </Text>
 
           <View
@@ -244,7 +244,7 @@ const UpdateMeasurements = () => {
         </View>
 
         <Button
-          text="Update Progress"
+          text="İlerlemeyi Kaydet"
           isLoading={isLoading}
           onPress={addNewTrackingEntryHandler}
         />

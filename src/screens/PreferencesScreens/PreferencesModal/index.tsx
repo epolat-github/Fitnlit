@@ -67,13 +67,13 @@ const PreferencesModal = () => {
   const profile = useProfile();
 
   const logoutHandler = () => {
-    Alert.alert("Log out", "You will log out from the Fit&Lit", [
+    Alert.alert("Çıkış Yap", "Fit&Lit uygulamasından çıkış yapacaksınız", [
       {
-        text: "Cancel",
+        text: "Vazgeç",
         style: "cancel",
       },
       {
-        text: "Log out",
+        text: "Çıkış yap",
         style: "destructive",
         onPress: () => dispatch(logoutAction({})),
       },
@@ -129,8 +129,8 @@ const PreferencesModal = () => {
         <View style={{ gap: spacing.medium }}>
           {/* My Account */}
           <MenuItem
-            title="My Account"
-            subtitle="Update your personal information"
+            title="Hesabım"
+            subtitle="Kişisel bilgilerinizi güncelleyin"
             onPress={() => navigation.navigate("MyAccount")}
             icon={<Ionicons name="person-outline" size={24} color="black" />}
           />
@@ -139,8 +139,8 @@ const PreferencesModal = () => {
 
           {/* Help & Support */}
           <MenuItem
-            title="Help and Support"
-            subtitle="Contact us to get help"
+            title="Yardım ve Destek"
+            subtitle="Destek için bizimle iletişime geçin"
             onPress={openHelpAndSupport}
             icon={
               <Ionicons name="help-circle-outline" size={24} color="black" />
@@ -151,8 +151,8 @@ const PreferencesModal = () => {
 
           {/* Terms & Conditions */}
           <MenuItem
-            title="Terms and Conditions"
-            subtitle="Look into our terms and conditions"
+            title="Şartlar ve Koşullar"
+            subtitle="Şart ve koşullarımıza göz atın"
             onPress={() => navigation.navigate("TermsAndConditions")}
             icon={<Ionicons name="document-outline" size={24} color="black" />}
           />
@@ -161,8 +161,8 @@ const PreferencesModal = () => {
 
           {/* Privacy Policy */}
           <MenuItem
-            title="Privacy Policy"
-            subtitle="Look into our privacy policy"
+            title="Gizlilik Politikası"
+            subtitle="Gizlilik politikamıza göz atın"
             onPress={() => navigation.navigate("PrivacyPolicy")}
             icon={
               <Ionicons name="document-text-outline" size={24} color="black" />
@@ -173,8 +173,8 @@ const PreferencesModal = () => {
 
           {/* Delete Account */}
           <MenuItem
-            title="Delete Account"
-            subtitle="Delete your data and records"
+            title="Hesabı Sil"
+            subtitle="Kayıt ve verilerinizi silin"
             onPress={deleteAccountHandler}
             icon={<Ionicons name="trash-outline" size={24} color="black" />}
           />
@@ -183,8 +183,8 @@ const PreferencesModal = () => {
 
           {/* Sign Out */}
           <MenuItem
-            title="Log out"
-            subtitle="Log out from the application"
+            title="Çıkış Yap"
+            subtitle="Uygulamadan çıkış yapın"
             onPress={logoutHandler}
             icon={<Ionicons name="log-out-outline" size={24} color="black" />}
           />
