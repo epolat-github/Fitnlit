@@ -5,15 +5,15 @@ import { colors, spacing } from "../../../theme";
 const DATA = [
   {
     number: 13,
-    text: "days of workout",
+    text: "gün antrenman yapıldı",
   },
   {
     number: 38,
-    text: "hrs spent on training",
+    text: "saat antrenman yapıldı",
   },
   {
     number: 16,
-    text: "goals achieved until now",
+    text: "hedefe başarıyla ulaşıldı",
   },
 ];
 

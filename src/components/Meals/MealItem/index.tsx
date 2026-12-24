@@ -76,7 +76,7 @@ const MealItem: React.FC<MealItemType> = (props) => {
             }}
           >
             <View style={{ flexDirection: "row" }}>
-              <Text style={{ color: "gray" }}>CAL: </Text>
+              <Text style={{ color: "gray" }}>KAL: </Text>
               <Text>{meal.calorie}</Text>
             </View>
             <View style={{ flexDirection: "row" }}>
@@ -84,11 +84,11 @@ const MealItem: React.FC<MealItemType> = (props) => {
               <Text>{meal.protein}</Text>
             </View>
             <View style={{ flexDirection: "row" }}>
-              <Text style={{ color: "gray" }}>F: </Text>
+              <Text style={{ color: "gray" }}>Y: </Text>
               <Text>{meal.fat}</Text>
             </View>
             <View style={{ flexDirection: "row" }}>
-              <Text style={{ color: "gray" }}>C: </Text>
+              <Text style={{ color: "gray" }}>KRB: </Text>
               <Text>{meal.carb}</Text>
             </View>
           </View>

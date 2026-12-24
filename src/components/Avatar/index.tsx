@@ -66,7 +66,7 @@ const Avatar: React.FC<AvatarProps> = (props) => {
       {renderAvatar()}
       {mode === "picker" && (
         <View style={styles.pickerContainer}>
-          <Text style={styles.pickerText}>Change</Text>
+          <Text style={styles.pickerText}>Değiştir</Text>
         </View>
       )}
     </Pressable>

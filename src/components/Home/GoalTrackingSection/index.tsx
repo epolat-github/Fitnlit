@@ -15,20 +15,20 @@ const GoalTrackingSection = () => {
       }}
     >
       <GoalItem
-        title="Water"
+        title="Su"
         value={`${WATER_USAGE} ml`}
         image={require("../../../../assets/images/shared/water-with-lemon.png")}
         index={0}
       />
       <GoalItem
-        title="Steps"
+        title="Adım"
         value={STEP_COUNT}
         image={require("../../../../assets/images/shared/step-count.png")}
         index={1}
       />
       <GoalItem
-        title="Sleep"
-        value={`${SLEEP_HOURS} hours`}
+        title="Uyku"
+        value={`${SLEEP_HOURS} saat`}
         image={require("../../../../assets/images/shared/bed.png")}
         index={2}
       />

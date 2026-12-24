@@ -399,7 +399,7 @@ const MealDetails = () => {
                     color: "gray",
                   }}
                 >
-                  CHANGE THIS steps to prepare
+                  Hazırlaması sadece 1 adımdan oluşuyor
                 </Text>
               </View>
 

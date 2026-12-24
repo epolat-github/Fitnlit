@@ -66,7 +66,8 @@ const Goals = () => {
           paddingVertical: spacing.medium,
         }}
       >
-        Here is your goals. You can track what you have accomplished!
+        İşte hedeflerin! Fit&Lit ile birlikte neleri başardığını takip
+        edebilirsin!
       </Text>
 
       {isLoading ? (
@@ -96,7 +97,7 @@ const Goals = () => {
         >
           <GoalItem
             index={0}
-            title="Water Consumption"
+            title="Su Tüketimi"
             image={require("../../../../assets/images/shared/water-with-lemon.png")}
             onPress={() => onCardPress("WaterGoalDetail")}
             titleStyle={{
@@ -106,7 +107,7 @@ const Goals = () => {
           />
           <GoalItem
             index={1}
-            title="Step Count Monitor"
+            title="Adım Sayısı"
             image={require("../../../../assets/images/shared/step-count.png")}
             onPress={() => onCardPress("StepGoalDetail")}
             titleStyle={{
@@ -116,7 +117,7 @@ const Goals = () => {
           />
           <GoalItem
             index={2}
-            title="Sleep Tracker"
+            title="Uyku Takibi"
             image={require("../../../../assets/images/shared/bed.png")}
             onPress={() => onCardPress("SleepGoalDetail")}
             titleStyle={{
@@ -126,7 +127,7 @@ const Goals = () => {
           />
           <GoalItem
             index={3}
-            title="Nutrition Data"
+            title="Beslenme Verileri"
             image={require("../../../../assets/images/shared/nutrition.png")}
             onPress={() => onCardPress("NutritionGoalDetail")}
             titleStyle={{

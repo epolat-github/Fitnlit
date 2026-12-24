@@ -55,7 +55,7 @@ const ActiveProgramCard: React.FC<ActiveProgramCardProps> = ({
 
       <Button
         onPress={onChangePress}
-        text="Change"
+        text="Değiştir"
         containerStyle={{
           backgroundColor: "#fff",
           width: 100,
