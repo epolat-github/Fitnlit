@@ -1,6 +1,5 @@
 import Foundation from "@expo/vector-icons/Foundation";
 import { Image } from "expo-image";
-import { useCallback } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import useProfile from "../../hooks/useProfile";
@@ -21,35 +20,10 @@ const Avatar: React.FC<AvatarProps> = (props) => {
 
   const width = size === "small" ? 60 : size === "medium" ? 100 : 120;
   const avatar =
-    imageBase64 || `data:image/jpeg;base64,${profile.profilePicture}`;
-  const gender = GENDER.MALE; // TODO get real gender from api
-
-  const renderAvatar = useCallback(() => {
-    if (avatar) {
-      return (
-        <Image
-          source={{
-            uri: avatar,
-          }}
-          contentFit="cover"
-          style={{
-            borderRadius: width / 2,
-            width,
-            height: width,
-          }}
-        />
-      );
-    } else {
-      return (
-        <Foundation
-          name={gender === GENDER.MALE ? "torso" : "torso-female"}
-          size={width + 15}
-          color={colors.secondary}
-          style={styles.icon}
-        />
-      );
-    }
-  }, [avatar, gender, width]);
+    imageBase64 ||
+    (profile.profilePicture
+      ? `data:image/jpeg;base64,${profile.profilePicture}`
+      : undefined);
 
   return (
     <Pressable
@@ -63,7 +37,20 @@ const Avatar: React.FC<AvatarProps> = (props) => {
         },
       ]}
     >
-      {renderAvatar()}
+      {avatar ? (
+        <Image
+          source={{ uri: avatar }}
+          contentFit="cover"
+          style={{ borderRadius: width / 2, width, height: width }}
+        />
+      ) : (
+        <Foundation
+          name={profile.gender === GENDER.FEMALE ? "torso-female" : "torso"}
+          size={width}
+          color={colors.secondary}
+          style={styles.icon}
+        />
+      )}
       {mode === "picker" && (
         <View style={styles.pickerContainer}>
           <Text style={styles.pickerText}>Değiştir</Text>

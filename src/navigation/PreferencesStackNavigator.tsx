@@ -6,6 +6,7 @@ import {
 } from "@react-navigation/native-stack";
 import { Pressable } from "react-native";
 
+import ChangePassword from "../screens/PreferencesScreens/ChangePassword";
 import DeleteAccount from "../screens/PreferencesScreens/DeleteAccount";
 import HelpAndSupport from "../screens/PreferencesScreens/HelpAndSupport";
 import MyAccount from "../screens/PreferencesScreens/MyAccount";
@@ -16,6 +17,7 @@ import TermsAndConditions from "../screens/PreferencesScreens/TermsAndConditions
 export type PreferencesStackParamList = {
   PreferencesModal: undefined;
   MyAccount: undefined;
+  ChangePassword: undefined;
   HelpAndSupport: undefined;
   TermsAndConditions: undefined;
   PrivacyPolicy: undefined;
@@ -68,6 +70,13 @@ const PreferencesStackNavigator = () => {
         component={MyAccount}
         options={{
           title: "Hesabım",
+        }}
+      />
+      <PreferencesStack.Screen
+        name="ChangePassword"
+        component={ChangePassword}
+        options={{
+          title: "Şifre Değiştir",
         }}
       />
       <PreferencesStack.Screen

@@ -1,6 +1,6 @@
 import { Ionicons, FontAwesome5 } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
-import React from "react";
+import React, { useState } from "react";
 import {
   Alert,
   Linking,
@@ -12,6 +12,7 @@ import {
 
 import Avatar from "../../../components/Avatar";
 import Divider from "../../../components/Divider";
+import { useSnackbarContext } from "../../../context/SnackbarContext";
 import { useAppDispatch } from "../../../hooks/useAppDispatch";
 import useProfile from "../../../hooks/useProfile";
 import { PreferencesStackNavigationType } from "../../../navigation/PreferencesStackNavigator";
@@ -24,13 +25,16 @@ interface MenuItemType {
   title: string;
   subtitle: string;
   onPress: () => unknown;
+  disabled?: boolean;
 }
 
 const MenuItem: React.FC<MenuItemType> = (props) => {
-  const { icon, onPress, subtitle, title } = props;
+  const { icon, onPress, subtitle, title, disabled } = props;
 
   return (
     <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
       onPress={onPress}
       style={{
         flexDirection: "row",
@@ -65,6 +69,9 @@ const PreferencesModal = () => {
     useNavigation<PreferencesStackNavigationType<"PreferencesModal">>();
 
   const profile = useProfile();
+  const { showSnackbar } = useSnackbarContext();
+
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const logoutHandler = () => {
     Alert.alert("Çıkış Yap", "Fit&Lit uygulamasından çıkış yapacaksınız", [
@@ -80,7 +87,19 @@ const PreferencesModal = () => {
     ]);
   };
 
-  const deleteAccountHandler = async () => {
+  const deleteAccountRequest = async () => {
+    try {
+      setIsDeleting(true);
+      await dispatch(deleteAccountAction("")).unwrap();
+
+      showSnackbar("Hesabınız silindi", { variant: "success" });
+    } catch (err: any) {
+      setIsDeleting(false);
+      showSnackbar(err?.message, { variant: "error", duration: 5000 });
+    }
+  };
+
+  const deleteAccountHandler = () => {
     Alert.alert(
       "Hesabı Sil",
       "Hesabınızı silmek istediğinize emin misiniz? Bu işlem geri döndürülemez.",
@@ -92,7 +111,7 @@ const PreferencesModal = () => {
         {
           text: "Sil",
           style: "destructive",
-          onPress: () => dispatch(deleteAccountAction("")),
+          onPress: deleteAccountRequest,
         },
       ],
     );
@@ -137,6 +156,16 @@ const PreferencesModal = () => {
 
           <Divider />
 
+          {/* Change Password */}
+          <MenuItem
+            title="Şifre Değiştir"
+            subtitle="Giriş şifrenizi yenileyin"
+            onPress={() => navigation.navigate("ChangePassword")}
+            icon={<Ionicons name="key-outline" size={24} color="black" />}
+          />
+
+          <Divider />
+
           {/* Help & Support */}
           <MenuItem
             title="Yardım ve Destek"
@@ -174,7 +203,12 @@ const PreferencesModal = () => {
           {/* Delete Account */}
           <MenuItem
             title="Hesabı Sil"
-            subtitle="Kayıt ve verilerinizi silin"
+            subtitle={
+              isDeleting
+                ? "Hesabınız siliniyor..."
+                : "Kayıt ve verilerinizi silin"
+            }
+            disabled={isDeleting}
             onPress={deleteAccountHandler}
             icon={<Ionicons name="trash-outline" size={24} color="black" />}
           />

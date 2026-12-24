@@ -50,7 +50,7 @@ const MyAccount = () => {
     defaultValues: {
       firstName: profile.firstName,
       lastName: profile.lastName,
-      birthDate: null,
+      birthDate: profile.birthDate,
       userId: decodeAccessToken(token || "").id,
       profilePicture: profile.profilePicture,
     },
