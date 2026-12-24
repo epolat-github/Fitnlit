@@ -9,9 +9,7 @@ import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
 import ProgressBar from "../../../components/ProgressBar";
 import TextInput from "../../../components/TextInput";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
-import { useAppDispatch } from "../../../hooks/useAppDispatch";
-import { useAppSelector } from "../../../hooks/useAppSelector";
-import { selectGoals, updateGoalsAction } from "../../../slices/goalsSlice";
+import { useGoals, useUpdateGoal } from "../../../queries/goals";
 import { colors, spacing } from "../../../theme";
 import { GOAL, GoalsResponse } from "../../../types/goals.type";
 
@@ -19,10 +17,8 @@ const WaterGoalDetail = () => {
   const headerHeight = useHeaderHeight();
   const { showSnackbar } = useSnackbarContext();
 
-  const goals = useAppSelector(selectGoals);
-  const dispatch = useAppDispatch();
-
-  const [isLoading, setIsLoading] = useState(false);
+  const { data: goals } = useGoals();
+  const { mutateAsync: updateGoal, isPending: isLoading } = useUpdateGoal();
 
   const { totalWater, water } = goals as GoalsResponse;
 
@@ -45,22 +41,16 @@ const WaterGoalDetail = () => {
 
   const updateWaterGoalHandler = async () => {
     try {
-      setIsLoading(true);
-
-      await dispatch(
-        updateGoalsAction({
-          dailyGoal: GOAL.WATER,
-          value: Number(newConsumption),
-        }),
-      ).unwrap();
+      await updateGoal({
+        dailyGoal: GOAL.WATER,
+        value: Number(newConsumption),
+      });
 
       setNewConsumption("");
       showSnackbar("Çaban için tebrik ederiz!", {
         variant: "success",
       });
-      setIsLoading(false);
     } catch (err: any) {
-      setIsLoading(false);
       showSnackbar(err?.message, {
         variant: "error",
       });

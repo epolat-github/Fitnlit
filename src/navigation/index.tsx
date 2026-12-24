@@ -20,6 +20,7 @@ import {
   setAccessToken,
 } from "../slices/authSlice";
 import { SESSION_EXPIRED_MESSAGE } from "../utils/fetch";
+import { queryClient } from "../utils/queryClient";
 import { subscribeToSession } from "../utils/session";
 // import { BASE_WEBSITE_URL } from "../config";
 // import type { IRootState } from "../reducers";
@@ -56,6 +57,11 @@ const MainNavigationContainer = () => {
       }),
     [dispatch, showSnackbar],
   );
+
+  // Signed out: the screens are gone, so nothing asks for the old data again.
+  useEffect(() => {
+    if (!profile) queryClient.clear();
+  }, [profile]);
 
   const initApp = useCallback(async () => {
     // first, wait for the fonts to be loaded

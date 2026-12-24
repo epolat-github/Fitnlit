@@ -1,55 +1,34 @@
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Button from "../../../components/Button";
-import { useSnackbarContext } from "../../../context/SnackbarContext";
-import useToken from "../../../hooks/useToken";
+import QueryFallback from "../../../components/QueryFallback";
 import {
   ProgramsStackNavigationRouteProp,
   ProgramsStackNavigationType,
 } from "../../../navigation/ProgramsStackNavigator";
-import { getProgramDetails } from "../../../services/programs.service";
+import { useProgramDetails } from "../../../queries/programs";
 import { spacing } from "../../../theme";
-import { type ProgramDetails as ProgramDetailsType } from "../../../types/programs.type";
 
 const IMAGE_HEIGHT = 300;
 
 const ProgramDetails = () => {
-  const token = useToken();
   const navigation =
     useNavigation<ProgramsStackNavigationType<"ProgramDetails">>();
   const route = useRoute<ProgramsStackNavigationRouteProp<"ProgramDetails">>();
 
   const { programId } = route.params;
 
-  const { showSnackbar } = useSnackbarContext();
   const { bottom } = useSafeAreaInsets();
 
-  const [programDetails, setProgramDetails] = useState<ProgramDetailsType>();
+  const { data: programDetails, error, refetch } = useProgramDetails(programId);
 
-  const getProgramListHandler = useCallback(async () => {
-    try {
-      if (!token) return;
-
-      const result = await getProgramDetails(token, programId);
-
-      setProgramDetails(result);
-    } catch (err: any) {
-      showSnackbar(err?.message, {
-        variant: "error",
-      });
-    }
-  }, [programId, showSnackbar, token]);
-
-  useEffect(() => {
-    getProgramListHandler();
-  }, [getProgramListHandler]);
-
-  if (!programDetails) return null;
+  if (!programDetails) {
+    return <QueryFallback error={error} onRetry={refetch} />;
+  }
 
   return (
     <View>

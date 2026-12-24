@@ -6,9 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { LayoutChangeEvent, Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
-import { useAppDispatch } from "../../../../hooks/useAppDispatch";
 import { WorkoutsStackNavigationType } from "../../../../navigation/WorkoutsStackNavigator";
-import { setDayItemsYPosition } from "../../../../slices/workoutsSlice";
 import { spacing } from "../../../../theme";
 import { Exercise } from "../../../../types/exercise.type";
 import { toFirstLetterCapital } from "../../../../utils/text";
@@ -63,28 +61,22 @@ interface DayItemType {
   isRestDay?: boolean;
   data?: Exercise[];
   isEditEnabled: boolean;
+  onDayLayout: (index: number, yPosition: number) => void;
 }
 
 const DayItem: React.FC<DayItemType> = (props) => {
-  const { day, index, data, isEditEnabled } = props;
+  const { day, index, data, isEditEnabled, onDayLayout } = props;
 
   const isRestDay = !data;
 
   const navigation = useNavigation<WorkoutsStackNavigationType<"Workouts">>();
-
-  const dispatch = useAppDispatch();
 
   const isCurrentDay = useMemo(() => moment().day() - 1 === index, [index]); // moment starts from sunday
 
   const [exerciseToDelete, setExerciseToDelete] = useState<Exercise>();
 
   const onLayout = (event: LayoutChangeEvent) => {
-    dispatch(
-      setDayItemsYPosition({
-        index,
-        yPosition: event.nativeEvent.layout.y,
-      }),
-    );
+    onDayLayout(index, event.nativeEvent.layout.y);
   };
 
   const navigateToExerciseDetails = useCallback(

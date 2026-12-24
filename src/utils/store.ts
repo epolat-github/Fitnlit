@@ -8,22 +8,12 @@ import {
 
 import appStateReducer from "../slices/appStateSlice";
 import authReducer, { resetState } from "../slices/authSlice";
-import goalsReducer from "../slices/goalsSlice";
-import mealsReducer from "../slices/mealsSlice";
-import programsReducer from "../slices/programsSlice";
-import trackingsReducer from "../slices/trackingsSlice";
-import workoutsReducer from "../slices/workoutsSlice";
 // import configReducer from "../slices/configSlice";
 // import dataReducer from "../slices/dataSlice";
 
 const appReducer = combineReducers({
   auth: authReducer,
   appState: appStateReducer,
-  workouts: workoutsReducer,
-  goals: goalsReducer,
-  programs: programsReducer,
-  meals: mealsReducer,
-  trackings: trackingsReducer,
 });
 
 export type RootState = ReturnType<typeof appReducer>;

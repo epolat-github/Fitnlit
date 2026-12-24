@@ -21,7 +21,11 @@ if (Platform.OS === "android") {
   }
 }
 
-const WorkoutList = () => {
+interface WorkoutListProps {
+  onDayLayout: (index: number, yPosition: number) => void;
+}
+
+const WorkoutList: React.FC<WorkoutListProps> = ({ onDayLayout }) => {
   const navigation = useNavigation<WorkoutsStackNavigationType<"Workouts">>();
 
   const [isEditEnabled, setIsEditEnabled] = useState(false);
@@ -69,6 +73,7 @@ const WorkoutList = () => {
             index={index}
             data={WEEKLY_PROGRAM[index]}
             isEditEnabled={isEditEnabled}
+            onDayLayout={onDayLayout}
           />
         );
       })}

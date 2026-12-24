@@ -1,22 +1,18 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Image } from "expo-image";
 import moment from "moment";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
 import { ScrollView, Text, View } from "react-native";
 
+import QueryFallback from "../../../components/QueryFallback";
 import ValuesSection from "../../../components/Trackings/ValuesSection";
-import { useSnackbarContext } from "../../../context/SnackbarContext";
-import useToken from "../../../hooks/useToken";
 import {
   TrackingStackNavigationRouteProp,
   TrackingStackNavigationType,
 } from "../../../navigation/TrackingStackNavigator";
-import { getEntryDetailsByDate } from "../../../services/trackings.service";
+import { useEntryDetails } from "../../../queries/trackings";
 import { spacing } from "../../../theme";
-import {
-  MEASUREMENT_TYPES,
-  type EntryDetails as EntryDetailsType,
-} from "../../../types/trackings.type";
+import { MEASUREMENT_TYPES } from "../../../types/trackings.type";
 import { toFirstLetterCapital } from "../../../utils/text";
 import { formatEntryDate } from "../../../utils/tracking";
 
@@ -53,36 +49,15 @@ const EntryDetails = () => {
     useNavigation<TrackingStackNavigationType<"EntryDetails">>();
   const route = useRoute<TrackingStackNavigationRouteProp<"EntryDetails">>();
 
-  const token = useToken();
-  const { showSnackbar } = useSnackbarContext();
-
   const { entryDate } = route.params;
 
-  const [entryDetails, setEntryDetails] = useState<EntryDetailsType>();
+  const { data: entryDetails, error, refetch } = useEntryDetails(entryDate);
 
   useEffect(() => {
     navigation.setOptions({
       title: formatEntryDate(entryDate),
     });
   }, [entryDate, navigation]);
-
-  const getEntryDetailsByDateHandler = useCallback(async () => {
-    try {
-      if (!token) return;
-
-      const details = await getEntryDetailsByDate(entryDate, token);
-
-      setEntryDetails(details);
-    } catch (err: any) {
-      showSnackbar(err?.message, {
-        variant: "error",
-      });
-    }
-  }, [entryDate, showSnackbar, token]);
-
-  useEffect(() => {
-    getEntryDetailsByDateHandler();
-  }, [getEntryDetailsByDateHandler]);
 
   const entryDetailImages = [
     {
@@ -108,7 +83,9 @@ const EntryDetails = () => {
     },
   ];
 
-  if (!entryDetails) return null;
+  if (!entryDetails) {
+    return <QueryFallback error={error} onRetry={refetch} />;
+  }
 
   return (
     <View

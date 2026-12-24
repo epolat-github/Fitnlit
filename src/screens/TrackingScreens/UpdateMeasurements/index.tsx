@@ -7,8 +7,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import Button from "../../../components/Button";
 import TextInput from "../../../components/TextInput";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
-import { useAppDispatch } from "../../../hooks/useAppDispatch";
-import { addNewTrackingEntryAction } from "../../../slices/trackingsSlice";
+import { useAddTrackingEntry } from "../../../queries/trackings";
 import { spacing } from "../../../theme";
 import {
   MEASUREMENT_TYPES,
@@ -43,7 +42,8 @@ const isValidMeasurement = (value: string) =>
 const UpdateMeasurements = () => {
   const { showSnackbar } = useSnackbarContext();
   const navigation = useNavigation();
-  const dispatch = useAppDispatch();
+  const { mutateAsync: addTrackingEntry, isPending: isLoading } =
+    useAddTrackingEntry();
 
   const [values, setValues] = useState<
     Partial<Record<MeasurementType, string>>
@@ -52,8 +52,6 @@ const UpdateMeasurements = () => {
   const [images, setImages] = useState<
     Record<"front" | "side" | "back", ImagePicker.ImagePickerAsset | undefined>
   >({ front: undefined, side: undefined, back: undefined });
-
-  const [isLoading, setIsLoading] = useState(false);
 
   const changeValue = (name: MeasurementType, value: string) =>
     setValues((prev) => ({ ...prev, [name]: value }));
@@ -85,8 +83,6 @@ const UpdateMeasurements = () => {
 
   const addNewTrackingEntryHandler = async () => {
     try {
-      setIsLoading(true);
-
       const trackings: NewEntryTracking[] = [];
 
       for (const { name, type } of MEASUREMENTS) {
@@ -102,24 +98,17 @@ const UpdateMeasurements = () => {
         if (base64) trackings.push({ type, value: base64 });
       }
 
-      await dispatch(
-        addNewTrackingEntryAction({
-          trackings,
-        }),
-      ).unwrap();
+      await addTrackingEntry({ trackings });
 
       showSnackbar("Ölçüleriniz başarıyla eklendi", {
         variant: "success",
       });
 
       navigation.goBack();
-
-      setIsLoading(false);
     } catch (err: any) {
       showSnackbar(err?.message, {
         variant: "error",
       });
-      setIsLoading(false);
     }
   };
 

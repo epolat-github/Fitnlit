@@ -1,54 +1,29 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { FlatList } from "react-native";
 
 import ListItemWithImage from "../../../components/ListItemWithImage";
+import QueryFallback from "../../../components/QueryFallback";
 import SkeletonList from "../../../components/SkeletonList";
-import { useSnackbarContext } from "../../../context/SnackbarContext";
-import useToken from "../../../hooks/useToken";
 import {
   ProgramsStackNavigationRouteProp,
   ProgramsStackNavigationType,
 } from "../../../navigation/ProgramsStackNavigator";
-import { getProgramsByCategory } from "../../../services/programs.service";
+import { useProgramsByCategory } from "../../../queries/programs";
 import { spacing } from "../../../theme";
-import { ProgramListItem } from "../../../types/programs.type";
 
 const ProgramList = () => {
-  const token = useToken();
   const navigation =
     useNavigation<ProgramsStackNavigationType<"ProgramList">>();
   const route = useRoute<ProgramsStackNavigationRouteProp<"ProgramList">>();
 
   const { categoryId } = route.params;
 
-  const { showSnackbar } = useSnackbarContext();
-
-  const [isLoading, setIsLoading] = useState(false);
-  const [programList, setProgramList] = useState<ProgramListItem[]>([]);
-
-  const getProgramListHandler = useCallback(async () => {
-    try {
-      if (!token) return;
-
-      setIsLoading(true);
-
-      const result = await getProgramsByCategory(token, categoryId);
-
-      setIsLoading(false);
-      setProgramList(result);
-    } catch (err: any) {
-      setIsLoading(false);
-
-      showSnackbar(err?.message, {
-        variant: "error",
-      });
-    }
-  }, [categoryId, showSnackbar, token]);
-
-  useEffect(() => {
-    getProgramListHandler();
-  }, [getProgramListHandler]);
+  const {
+    data: programList,
+    error,
+    refetch,
+  } = useProgramsByCategory(categoryId);
 
   const navigateToProgramDetails = useCallback(
     (programId: number) => {
@@ -59,8 +34,14 @@ const ProgramList = () => {
     [navigation],
   );
 
-  if (isLoading) {
-    return <SkeletonList count={4} />;
+  if (!programList) {
+    return (
+      <QueryFallback
+        error={error}
+        onRetry={refetch}
+        loader={<SkeletonList count={4} />}
+      />
+    );
   }
 
   return (

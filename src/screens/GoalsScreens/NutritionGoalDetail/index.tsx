@@ -6,8 +6,7 @@ import { Text, View } from "react-native";
 import DaySelector from "../../../components/DaySelector";
 import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
 import NutritionGoalsSection from "../../../components/NutritionGoalsSection";
-import { useAppSelector } from "../../../hooks/useAppSelector";
-import { selectGoals } from "../../../slices/goalsSlice";
+import { useGoals } from "../../../queries/goals";
 import { colors, spacing } from "../../../theme";
 import { GoalsResponse } from "../../../types/goals.type";
 import { NutritionGoalData } from "../../../types/nutrition.type";
@@ -16,7 +15,7 @@ import { generateNutritionGoalData } from "../../../utils/nutrition";
 const NutritionGoalDetail = () => {
   const headerHeight = useHeaderHeight();
 
-  const goals = useAppSelector(selectGoals);
+  const { data: goals } = useGoals();
 
   const { nutrition } = goals as GoalsResponse;
 

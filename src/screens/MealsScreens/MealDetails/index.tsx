@@ -2,7 +2,6 @@ import AntDesign from "@expo/vector-icons/AntDesign";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { useCallback, useEffect, useState } from "react";
 import {
   Dimensions,
   Pressable,
@@ -21,15 +20,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
 import NutritionGoalsSection from "../../../components/NutritionGoalsSection";
-import { useSnackbarContext } from "../../../context/SnackbarContext";
-import useToken from "../../../hooks/useToken";
+import QueryFallback from "../../../components/QueryFallback";
 import {
   RecipesStackNavigationRouteProp,
   RecipesStackNavigationType,
 } from "../../../navigation/RecipesStackNavigator";
-import { getMealById } from "../../../services/meals.service";
+import { useMeal } from "../../../queries/meals";
 import { colors, spacing } from "../../../theme";
-import { Meal } from "../../../types/meals.type";
 import { NutritionGoalData } from "../../../types/nutrition.type";
 import { generateNutritionGoalData } from "../../../utils/nutrition";
 
@@ -47,10 +44,8 @@ const MealDetails = () => {
 
   const { mealId } = route.params;
 
-  const token = useToken();
   const { width } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
-  const { showSnackbar } = useSnackbarContext();
 
   const translateY = useSharedValue(0);
 
@@ -59,25 +54,7 @@ const MealDetails = () => {
   // const [selectedDaysToAddMeal, setSelectedDaysToAddMeal] = useState<number[]>(
   //   [],
   // );
-  const [meal, setMeal] = useState<Meal>();
-
-  const getMealByIdHandler = useCallback(async () => {
-    try {
-      if (!token) return;
-
-      const result = await getMealById(token, mealId);
-
-      setMeal(result);
-    } catch (err: any) {
-      showSnackbar(err?.message, {
-        variant: "error",
-      });
-    }
-  }, [mealId, showSnackbar, token]);
-
-  useEffect(() => {
-    getMealByIdHandler();
-  }, [getMealByIdHandler]);
+  const { data: meal, error, refetch } = useMeal(mealId);
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -142,7 +119,9 @@ const MealDetails = () => {
   //   });
   // };
 
-  if (!meal) return null;
+  if (!meal) {
+    return <QueryFallback error={error} onRetry={refetch} />;
+  }
 
   const nutritionGoalData: NutritionGoalData = generateNutritionGoalData({
     calorieGoal: 3000,

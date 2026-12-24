@@ -1,9 +1,8 @@
 import { AntDesign } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Dimensions,
   Pressable,
   ScrollView,
@@ -14,17 +13,12 @@ import {
 import { LineChart } from "react-native-chart-kit";
 
 import Button from "../../../components/Button";
+import QueryFallback from "../../../components/QueryFallback";
 import SegmentedControl from "../../../components/SegmentedControl";
 import EmptyTrackings from "../../../components/Trackings/EmptyTrackings";
 import ValuesSection from "../../../components/Trackings/ValuesSection";
-import { useSnackbarContext } from "../../../context/SnackbarContext";
-import { useAppDispatch } from "../../../hooks/useAppDispatch";
-import { useAppSelector } from "../../../hooks/useAppSelector";
 import { TrackingStackNavigationType } from "../../../navigation/TrackingStackNavigator";
-import {
-  getTrackingsAction,
-  selectTrackings,
-} from "../../../slices/trackingsSlice";
+import { useTrackings } from "../../../queries/trackings";
 import { spacing } from "../../../theme";
 import {
   EntryDetailSingleValue,
@@ -98,16 +92,11 @@ const MEASUREMENTS: {
 const Trackings = () => {
   const navigation = useNavigation<TrackingStackNavigationType<"Trackings">>();
 
-  const { showSnackbar } = useSnackbarContext();
-
-  const dispatch = useAppDispatch();
-  const trackings = useAppSelector(selectTrackings);
+  const { data: trackings, error, refetch } = useTrackings();
 
   const [selectedTab, setSelectedTab] = useState<"MY_STATS" | "MY_ENTRIES">(
     "MY_STATS",
   );
-
-  const [hasError, setHasError] = useState(false);
 
   const myStats = useMemo(() => {
     if (!trackings) return [];
@@ -142,22 +131,6 @@ const Trackings = () => {
     [trackings],
   );
 
-  const getTrackingsHandler = useCallback(async () => {
-    try {
-      setHasError(false);
-      await dispatch(getTrackingsAction()).unwrap();
-    } catch (err: any) {
-      setHasError(true);
-      showSnackbar(err?.message, {
-        variant: "error",
-      });
-    }
-  }, [dispatch, showSnackbar]);
-
-  useEffect(() => {
-    getTrackingsHandler();
-  }, [getTrackingsHandler]);
-
   const navigateToEntryDetails = (entryDate: string) => {
     navigation.navigate("EntryDetails", {
       entryDate,
@@ -170,20 +143,10 @@ const Trackings = () => {
 
   if (!trackings) {
     return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          padding: spacing.large,
-        }}
-      >
+      <>
         <StatusBar style="light" />
-        {hasError ? (
-          <Button text="Tekrar dene" onPress={getTrackingsHandler} />
-        ) : (
-          <ActivityIndicator />
-        )}
-      </View>
+        <QueryFallback error={error} onRetry={refetch} />
+      </>
     );
   }
 

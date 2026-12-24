@@ -1,4 +1,5 @@
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { QueryClientProvider } from "@tanstack/react-query";
 import * as SplashScreen from "expo-splash-screen";
 import moment from "moment";
 import "moment/locale/tr";
@@ -8,6 +9,7 @@ import { Provider as ReduxProvider } from "react-redux";
 
 import { SnackbarContextProvider } from "./src/context/SnackbarContext";
 import MainNavigationContainer from "./src/navigation";
+import { queryClient } from "./src/utils/queryClient";
 import { store } from "./src/utils/store";
 
 moment.locale("tr");
@@ -21,7 +23,9 @@ export default function App() {
         <SnackbarContextProvider>
           <SafeAreaProvider>
             <ReduxProvider store={store}>
-              <MainNavigationContainer />
+              <QueryClientProvider client={queryClient}>
+                <MainNavigationContainer />
+              </QueryClientProvider>
             </ReduxProvider>
           </SafeAreaProvider>
         </SnackbarContextProvider>

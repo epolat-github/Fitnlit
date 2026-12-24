@@ -1,18 +1,16 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { FlatList } from "react-native";
 
 import ListItemWithImage from "../../../components/ListItemWithImage";
+import QueryFallback from "../../../components/QueryFallback";
 import SkeletonList from "../../../components/SkeletonList";
-import { useSnackbarContext } from "../../../context/SnackbarContext";
-import useToken from "../../../hooks/useToken";
 import {
   RecipesStackNavigationRouteProp,
   RecipesStackNavigationType,
 } from "../../../navigation/RecipesStackNavigator";
-import { getMealsByCategory } from "../../../services/meals.service";
+import { useMealsByCategory } from "../../../queries/meals";
 import { spacing } from "../../../theme";
-import { MealListItem } from "../../../types/meals.type";
 
 const MealList = () => {
   const route = useRoute<RecipesStackNavigationRouteProp<"MealList">>();
@@ -20,34 +18,7 @@ const MealList = () => {
 
   const { categoryId } = route.params;
 
-  const token = useToken();
-  const { showSnackbar } = useSnackbarContext();
-
-  const [isLoading, setIsLoading] = useState(false);
-  const [mealList, setMealList] = useState<MealListItem[]>([]);
-
-  const getMealListHandler = useCallback(async () => {
-    try {
-      if (!token) return;
-
-      setIsLoading(true);
-
-      const response = await getMealsByCategory(token, categoryId);
-
-      setIsLoading(false);
-      setMealList(response);
-    } catch (err: any) {
-      setIsLoading(false);
-
-      showSnackbar(err?.message, {
-        variant: "error",
-      });
-    }
-  }, [categoryId, showSnackbar, token]);
-
-  useEffect(() => {
-    getMealListHandler();
-  }, [getMealListHandler]);
+  const { data: mealList, error, refetch } = useMealsByCategory(categoryId);
 
   const navigateToMealDetails = useCallback(
     (mealId: number) => {
@@ -58,8 +29,14 @@ const MealList = () => {
     [navigation],
   );
 
-  if (isLoading) {
-    return <SkeletonList count={4} />;
+  if (!mealList) {
+    return (
+      <QueryFallback
+        error={error}
+        onRetry={refetch}
+        loader={<SkeletonList count={4} />}
+      />
+    );
   }
 
   return (

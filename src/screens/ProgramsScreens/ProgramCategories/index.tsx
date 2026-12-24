@@ -1,48 +1,19 @@
 import { useNavigation } from "@react-navigation/native";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { FlatList } from "react-native";
 
 import ListItemWithImage from "../../../components/ListItemWithImage";
+import QueryFallback from "../../../components/QueryFallback";
 import SkeletonList from "../../../components/SkeletonList";
-import { useSnackbarContext } from "../../../context/SnackbarContext";
-import { useAppDispatch } from "../../../hooks/useAppDispatch";
-import { useAppSelector } from "../../../hooks/useAppSelector";
 import { ProgramsStackNavigationType } from "../../../navigation/ProgramsStackNavigator";
-import {
-  getAllProgramCategoryAction,
-  selectProgramCategories,
-} from "../../../slices/programsSlice";
+import { useProgramCategories } from "../../../queries/programs";
 import { spacing } from "../../../theme";
 
 const ProgramCategories = () => {
   const navigation =
     useNavigation<ProgramsStackNavigationType<"ProgramCategories">>();
 
-  const dispatch = useAppDispatch();
-  const programCategories = useAppSelector(selectProgramCategories);
-  const { showSnackbar } = useSnackbarContext();
-
-  const [isLoading, setIsLoading] = useState(false);
-
-  const getAllProgramCategoryHandler = useCallback(async () => {
-    try {
-      setIsLoading(true);
-
-      await dispatch(getAllProgramCategoryAction()).unwrap();
-
-      setIsLoading(false);
-    } catch (err: any) {
-      setIsLoading(false);
-
-      showSnackbar(err?.message, {
-        variant: "error",
-      });
-    }
-  }, [dispatch, showSnackbar]);
-
-  useEffect(() => {
-    getAllProgramCategoryHandler();
-  }, [getAllProgramCategoryHandler]);
+  const { data: programCategories, error, refetch } = useProgramCategories();
 
   const navigateToProgramList = useCallback(
     (categoryId: number) => {
@@ -53,8 +24,14 @@ const ProgramCategories = () => {
     [navigation],
   );
 
-  if (isLoading) {
-    return <SkeletonList count={4} />;
+  if (!programCategories) {
+    return (
+      <QueryFallback
+        error={error}
+        onRetry={refetch}
+        loader={<SkeletonList count={4} />}
+      />
+    );
   }
 
   return (

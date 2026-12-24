@@ -8,9 +8,7 @@ import Button from "../../../components/Button";
 import DaySelector from "../../../components/DaySelector";
 import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
-import { useAppDispatch } from "../../../hooks/useAppDispatch";
-import { useAppSelector } from "../../../hooks/useAppSelector";
-import { selectGoals, updateGoalsAction } from "../../../slices/goalsSlice";
+import { useGoals, useUpdateGoal } from "../../../queries/goals";
 import { colors, spacing } from "../../../theme";
 import { GOAL, GoalsResponse } from "../../../types/goals.type";
 
@@ -18,10 +16,8 @@ const SleepGoalDetail = () => {
   const headerHeight = useHeaderHeight();
   const { showSnackbar } = useSnackbarContext();
 
-  const goals = useAppSelector(selectGoals);
-  const dispatch = useAppDispatch();
-
-  const [isLoading, setIsLoading] = useState(false);
+  const { data: goals } = useGoals();
+  const { mutateAsync: updateGoal, isPending: isLoading } = useUpdateGoal();
 
   const { sleep } = goals as GoalsResponse;
 
@@ -44,24 +40,16 @@ const SleepGoalDetail = () => {
 
   const updateSleepGoalHandler = async () => {
     try {
-      setIsLoading(true);
-
-      console.log(newSleepValue);
-
-      await dispatch(
-        updateGoalsAction({
-          dailyGoal: GOAL.SLEEP,
-          value: newSleepValue,
-        }),
-      ).unwrap();
+      await updateGoal({
+        dailyGoal: GOAL.SLEEP,
+        value: newSleepValue,
+      });
 
       setNewSleepValue(0);
       showSnackbar("Çaban için tebrik ederiz!", {
         variant: "success",
       });
-      setIsLoading(false);
     } catch (err: any) {
-      setIsLoading(false);
       showSnackbar(err?.message, {
         variant: "error",
       });
