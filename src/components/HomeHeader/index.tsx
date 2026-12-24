@@ -6,6 +6,7 @@ import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HomeStackNavigationType } from "../../navigation/HomeStackNavigator";
+import { useGoals } from "../../queries/goals";
 import { colors, spacing } from "../../theme";
 import Avatar from "../Avatar";
 
@@ -15,6 +16,9 @@ const HomeHeader = (props: NativeStackHeaderProps) => {
   const navigation = useNavigation<HomeStackNavigationType<"Home">>();
 
   const { top } = useSafeAreaInsets();
+
+  // moves on to the new day together with the values below
+  const { dataUpdatedAt } = useGoals();
 
   const navigateToPreferences = () => {
     navigation.navigate("PreferencesStack");
@@ -52,7 +56,7 @@ const HomeHeader = (props: NativeStackHeaderProps) => {
               color: colors.primary,
             }}
           >
-            {moment().format("DD MMMM, dddd")}
+            {moment(dataUpdatedAt || undefined).format("DD MMMM, dddd")}
           </Text>
         </View>
 

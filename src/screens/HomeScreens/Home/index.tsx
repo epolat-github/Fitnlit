@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import moment from "moment";
 import { useEffect } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
 import ActiveProgramCard from "../../../components/Home/ActiveProgramCard";
@@ -9,6 +9,8 @@ import GoalTrackingSection from "../../../components/Home/GoalTrackingSection";
 import NumberOverviewSection from "../../../components/Home/NumberOverviewSection";
 import NutritionGoalsSection from "../../../components/NutritionGoalsSection";
 import QueryFallback from "../../../components/QueryFallback";
+import RefreshableScrollView from "../../../components/RefreshableScrollView";
+import { useSnackbarContext } from "../../../context/SnackbarContext";
 import { useAppSelector } from "../../../hooks/useAppSelector";
 import { HomeStackNavigationType } from "../../../navigation/HomeStackNavigator";
 import { useGoals } from "../../../queries/goals";
@@ -20,6 +22,8 @@ import { generateNutritionGoalData } from "../../../utils/nutrition";
 const Home = () => {
   const user = useAppSelector(selectProfile);
   const navigation = useNavigation<HomeStackNavigationType<"Home">>();
+
+  const { showSnackbar } = useSnackbarContext();
 
   const { data: home, error: homeError, refetch: refetchHome } = useHome();
   const {
@@ -42,6 +46,13 @@ const Home = () => {
 
   const navigateToProgramSelector = () => {
     navigation.navigate("ProgramSelector");
+  };
+
+  const refresh = async () => {
+    const results = await Promise.all([refetchHome(), refetchGoals()]);
+    const error = results.find((result) => result.error)?.error;
+
+    if (error) showSnackbar(error.message, { variant: "error" });
   };
 
   if (!home || !goals) {
@@ -84,7 +95,8 @@ const Home = () => {
   );
 
   return (
-    <ScrollView
+    <RefreshableScrollView
+      onRefresh={refresh}
       contentContainerStyle={{
         paddingHorizontal: spacing.medium,
       }}
@@ -143,7 +155,7 @@ const Home = () => {
           onSleepPress={() => navigation.navigate("SleepGoalDetail")}
         />
       </View>
-    </ScrollView>
+    </RefreshableScrollView>
   );
 };
 

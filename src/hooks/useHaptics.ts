@@ -7,9 +7,15 @@ export const useHaptics = () => {
     () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
     [],
   );
+  const runImpactHaptic = useCallback(
+    (strength: "Soft" | "Light" | "Medium") =>
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle[strength]),
+    [],
+  );
 
   return {
     runNavigateHaptic,
     runSuccessHaptic,
+    runImpactHaptic,
   };
 };
