@@ -11,6 +11,8 @@ import { useAppSelector } from "../../../hooks/useAppSelector";
 import { HomeStackNavigationType } from "../../../navigation/HomeStackNavigator";
 import { selectProfile } from "../../../slices/authSlice";
 import { spacing } from "../../../theme";
+import { NutritionGoalData } from "../../../types/nutrition.type";
+import { generateNutritionGoalData } from "../../../utils/nutrition";
 
 const Home = () => {
   const user = useAppSelector(selectProfile);
@@ -18,18 +20,34 @@ const Home = () => {
 
   useEffect(() => {
     if (!user) {
-      navigation.setOptions({ title: `Hello, Millie!` });
+      navigation.setOptions({ title: `Merhaba!` });
       return;
     }
 
     const { firstName } = user;
 
-    navigation.setOptions({ title: `Hello, ${firstName}` });
+    navigation.setOptions({ title: `Merhaba, ${firstName}!` });
   }, [navigation, user]);
 
   const navigateToProgramSelector = () => {
     navigation.navigate("ProgramSelector");
   };
+
+  const generateRandom = (min: number, max: number) =>
+    Math.floor(Math.random() * (max - min + 1)) + min;
+
+  const nutritionGoalData: NutritionGoalData = generateNutritionGoalData({
+    calorieGoal: 2500,
+    currentCalorie: generateRandom(500, 2500),
+    carbGoal: 180,
+    currentCarb: generateRandom(10, 180),
+    fatGoal: 150,
+    currentFat: generateRandom(10, 150),
+    proteinGoal: 120,
+    currentProtein: generateRandom(10, 120),
+    fibreGoal: 200,
+    currentFibre: generateRandom(10, 200),
+  });
 
   return (
     <ScrollView
@@ -58,10 +76,10 @@ const Home = () => {
             fontSize: 18,
           }}
         >
-          Nutrition Goals
+          Beslenme Hedefleri
         </Text>
 
-        {/* <NutritionGoalsSection data={NUTRITION_GOALS_DATA} /> */}
+        <NutritionGoalsSection data={nutritionGoalData} />
       </View>
 
       <View
@@ -76,7 +94,7 @@ const Home = () => {
             fontSize: 18,
           }}
         >
-          Goal Tracking
+          Günlük Hedef Takibi
         </Text>
         <GoalTrackingSection />
       </View>

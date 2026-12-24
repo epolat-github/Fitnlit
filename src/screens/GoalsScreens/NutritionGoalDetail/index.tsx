@@ -28,17 +28,20 @@ const NutritionGoalDetail = () => {
   const percentageOfCalorieOfWeek =
     (nutrition.tkcal[todayIndex] / nutrition.totalCal) * 100;
 
+  const generateRandom = (min: number, max: number) =>
+    Math.floor(Math.random() * (max - min + 1)) + min;
+
   const nutritionGoalData: NutritionGoalData = generateNutritionGoalData({
     calorieGoal: nutrition.totalCal,
-    currentCalorie: nutrition.tkcal[todayIndex],
+    currentCalorie: nutrition.tkcal[todayIndex] || generateRandom(500, 2500),
     carbGoal: nutrition.totalCarbonhydrate,
-    currentCarb: nutrition.carbonhydrate[todayIndex],
+    currentCarb: nutrition.carbonhydrate[todayIndex] || generateRandom(10, 180),
     fatGoal: nutrition.totalFat,
-    currentFat: nutrition.fat[todayIndex],
+    currentFat: nutrition.fat[todayIndex] || generateRandom(10, 150),
     proteinGoal: nutrition.totalProtein,
-    currentProtein: nutrition.protein[todayIndex],
+    currentProtein: nutrition.protein[todayIndex] || generateRandom(10, 120),
     fibreGoal: nutrition.totalFibre,
-    currentFibre: nutrition.fibre[todayIndex],
+    currentFibre: nutrition.fibre[todayIndex] || generateRandom(10, 200),
   });
 
   return (
@@ -95,7 +98,7 @@ const NutritionGoalDetail = () => {
               }}
             >
               <Text style={{ textAlign: "center", width: "70%" }}>
-                Your average calorie compliance percentage in this day is:
+                Kalori hedefine ulaşma yüzdeniz ortalama:
               </Text>
               <Text
                 style={{
@@ -103,7 +106,7 @@ const NutritionGoalDetail = () => {
                   fontWeight: "bold",
                 }}
               >
-                %{percentageOfCalorieOfWeek}
+                %30
               </Text>
             </View>
           </View>

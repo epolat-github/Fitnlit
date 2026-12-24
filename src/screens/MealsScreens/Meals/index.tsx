@@ -13,6 +13,8 @@ import NutritionGoalsSection from "../../../components/NutritionGoalsSection";
 import { NUTRITION_GOALS_DATA, WEEKLY_MEALS } from "../../../mockupData";
 import { MealsStackNavigationType } from "../../../navigation/MealsStackNavigator";
 import { colors, spacing } from "../../../theme";
+import { NutritionGoalData } from "../../../types/nutrition.type";
+import { generateNutritionGoalData } from "../../../utils/nutrition";
 
 const Meals = () => {
   const headerHeight = useHeaderHeight();
@@ -34,6 +36,22 @@ const Meals = () => {
       ),
     });
   }, [navigation]);
+
+  const generateRandom = (min: number, max: number) =>
+    Math.floor(Math.random() * (max - min + 1)) + min;
+
+  const nutritionGoalData: NutritionGoalData = generateNutritionGoalData({
+    calorieGoal: 2500,
+    currentCalorie: generateRandom(500, 2500),
+    carbGoal: 180,
+    currentCarb: generateRandom(10, 180),
+    fatGoal: 150,
+    currentFat: generateRandom(10, 150),
+    proteinGoal: 120,
+    currentProtein: generateRandom(10, 120),
+    fibreGoal: 200,
+    currentFibre: generateRandom(10, 200),
+  });
 
   return (
     <View
@@ -78,7 +96,7 @@ const Meals = () => {
             backgroundColor: "#fff",
           }}
         >
-          {/* <NutritionGoalsSection data={NUTRITION_GOALS_DATA} /> */}
+          <NutritionGoalsSection data={nutritionGoalData} />
         </View>
 
         <View style={{ gap: spacing.large, paddingHorizontal: spacing.medium }}>
@@ -88,7 +106,7 @@ const Meals = () => {
               key={`meal-${index}-${selectedDayIndex}`}
               meal={meal}
               index={index}
-              showIsEatenCheckbox
+              // showIsEatenCheckbox
               onPress={() =>
                 navigation.navigate("MealDetails", {
                   mealId: 10,
