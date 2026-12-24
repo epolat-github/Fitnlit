@@ -65,6 +65,7 @@ const AuthNavigator = () => {
         name="Onboarding"
         component={Onboarding}
         options={{
+          statusBarStyle: "light",
           headerShown: false,
         }}
       />
@@ -115,6 +116,7 @@ const AuthNavigator = () => {
         name="SuccessfulRegistration"
         component={SuccessfulRegistration}
         options={{
+          statusBarStyle: "light",
           title: "",
           headerShown: false,
           animation: "fade",

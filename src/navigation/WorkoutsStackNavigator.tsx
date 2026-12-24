@@ -54,6 +54,7 @@ const WorkoutsStackNavigator = () => {
         name="Workouts"
         component={Workouts}
         options={{
+          statusBarStyle: "light",
           title: "Antrenmanlar",
           headerTransparent: true,
           headerTintColor: "#fff",
@@ -83,6 +84,7 @@ const WorkoutsStackNavigator = () => {
         name="ExerciseList"
         component={ExerciseList}
         options={{
+          statusBarStyle: "light",
           presentation: "modal",
           title: "Egzersiz Listesi",
           headerBlurEffect: "light",
