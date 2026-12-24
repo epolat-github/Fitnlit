@@ -42,7 +42,8 @@ const RecipesStackNavigator = () => {
           backgroundColor: "#fff",
         },
         headerShadowVisible: false,
-        headerTransparent: true,
+        headerBlurEffect: "light",
+        headerTransparent: Platform.OS !== "android",
         headerTintColor: colors.primary,
         headerTitleStyle: {
           color: "#000",
