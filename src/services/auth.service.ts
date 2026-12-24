@@ -106,7 +106,8 @@ export const getProfile = (token: string) => {
 export const updateProfile = (body: UpdateProfileRequest, token: string) =>
   request<Profile>("/AuthMobile/UpdateProfileDetails", {
     method: "POST",
-    body,
+    // Only the day: the API moves a date with a time 3 hours on at every save.
+    body: { ...body, birthDate: body.birthDate?.slice(0, 10) ?? null },
     token,
   });
 
