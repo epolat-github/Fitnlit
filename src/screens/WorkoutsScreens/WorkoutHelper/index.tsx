@@ -8,7 +8,8 @@ import {
   VideoView,
 } from "expo-video";
 import { useState } from "react";
-import { Pressable, SafeAreaView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import Button from "../../../components/Button";
 import { WORKOUT } from "../../../mockupData";
@@ -130,7 +131,7 @@ const WorkoutHelper = () => {
         }}
         contentFit="contain"
         player={player}
-        allowsFullscreen
+        fullscreenOptions={{ enable: true }}
         allowsPictureInPicture
       />
 

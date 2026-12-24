@@ -20,7 +20,7 @@ interface ProgressBarType {
   containerStyle?: ViewStyle;
   title?: string;
   backgroundColor?: ColorValue;
-  progressColor?: ColorValue;
+  progressColor?: string;
 }
 
 const ProgressBar: React.FC<ProgressBarType> = (props) => {
@@ -64,7 +64,7 @@ const ProgressBar: React.FC<ProgressBarType> = (props) => {
       backgroundColor: interpolateColor(
         calculatedBackgroundColor.value,
         [0, 1],
-        [progressColor.toString(), "green"],
+        [progressColor, "green"],
       ),
     };
   });

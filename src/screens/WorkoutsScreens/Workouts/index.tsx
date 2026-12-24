@@ -1,6 +1,6 @@
 import { useHeaderHeight } from "@react-navigation/elements";
 import moment from "moment";
-import { useEffect, useRef, useState } from "react";
+import { ComponentRef, useEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 
 import DaySelector from "../../../components/DaySelector";
@@ -13,7 +13,7 @@ import { colors, spacing } from "../../../theme";
 const Workouts = () => {
   const dayItemsYPosition = useAppSelector(selectDayItemsYPosition);
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const headerHeight = useHeaderHeight();
 
   const todayIndex = (moment().day() + 6) % 7;

@@ -1,12 +1,12 @@
 import AntDesign from "@expo/vector-icons/AntDesign";
-import { ColorValue, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 interface CheckboxType {
   isChecked: boolean;
-  color?: ColorValue;
+  color?: string;
   onPress?: () => void;
 }
 
@@ -28,7 +28,7 @@ const Checkbox: React.FC<CheckboxType> = (props) => {
           alignItems: "center",
         }}
       >
-        {isChecked && <AntDesign name="checkcircle" size={25} color={color} />}
+        {isChecked && <AntDesign name="check-circle" size={25} color={color} />}
       </AnimatedPressable>
     </Animated.View>
   );

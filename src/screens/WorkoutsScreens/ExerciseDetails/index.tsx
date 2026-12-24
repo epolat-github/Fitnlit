@@ -48,7 +48,7 @@ const ExerciseDetails = () => {
         }}
         contentFit="contain"
         player={player}
-        allowsFullscreen
+        fullscreenOptions={{ enable: true }}
         allowsPictureInPicture
       />
 

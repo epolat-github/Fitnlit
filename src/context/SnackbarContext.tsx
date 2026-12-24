@@ -97,7 +97,7 @@ export const SnackbarContextProvider = ({
       case "default":
         return null;
       case "success":
-        return <AntDesign name="checkcircle" size={18} color="#fff" />;
+        return <AntDesign name="check-circle" size={18} color="#fff" />;
       case "error":
         return <Entypo name="circle-with-cross" size={18} color="#fff" />;
       case "info":

@@ -505,7 +505,7 @@ const Trackings = () => {
                     </Text>
                   </View>
 
-                  <AntDesign name="caretright" size={18} color="lightgray" />
+                  <AntDesign name="caret-right" size={18} color="lightgray" />
                 </Pressable>
               ))}
           </View>
