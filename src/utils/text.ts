@@ -15,3 +15,10 @@ export const splitFullName = (fullName: string) => {
     lastName: words[words.length - 1],
   };
 };
+
+/** "ipek", "yılmaz" -> "İY". Empty when there is no name. */
+export const getInitials = (...names: (string | null | undefined)[]) =>
+  names
+    .map((name) => name?.trim().charAt(0) ?? "")
+    .join("")
+    .toLocaleUpperCase("tr");

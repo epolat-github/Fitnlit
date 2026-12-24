@@ -1,20 +1,29 @@
-import Foundation from "@expo/vector-icons/Foundation";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import useProfile from "../../hooks/useProfile";
 import { colors } from "../../theme";
-import { GENDER } from "../../types/auth.type";
+import { getInitials } from "../../utils/text";
 
 interface AvatarProps {
   onPress?: () => void;
   size?: "small" | "medium" | "large";
   mode?: "default" | "picker";
   imageBase64?: string;
+  /** Shows a gear on the edge, for an avatar that opens the settings. */
+  hasSettingsBadge?: boolean;
 }
 
 const Avatar: React.FC<AvatarProps> = (props) => {
-  const { onPress, size = "small", mode = "default", imageBase64 } = props;
+  const {
+    onPress,
+    size = "small",
+    mode = "default",
+    imageBase64,
+    hasSettingsBadge = false,
+  } = props;
 
   const profile = useProfile();
 
@@ -25,35 +34,59 @@ const Avatar: React.FC<AvatarProps> = (props) => {
       ? `data:image/jpeg;base64,${profile.profilePicture}`
       : undefined);
 
+  const initials = getInitials(profile.firstName, profile.lastName);
+
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        styles.pressable,
-        {
-          borderRadius: width / 2,
-          width,
-          height: width,
-        },
-      ]}
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityLabel={hasSettingsBadge ? "Ayarlar" : undefined}
     >
-      {avatar ? (
-        <Image
-          source={{ uri: avatar }}
-          contentFit="cover"
-          style={{ borderRadius: width / 2, width, height: width }}
-        />
-      ) : (
-        <Foundation
-          name={profile.gender === GENDER.FEMALE ? "torso-female" : "torso"}
-          size={width}
-          color={colors.secondary}
-          style={styles.icon}
-        />
-      )}
-      {mode === "picker" && (
-        <View style={styles.pickerContainer}>
-          <Text style={styles.pickerText}>Değiştir</Text>
+      <View
+        style={[
+          styles.circle,
+          { borderRadius: width / 2, width, height: width },
+        ]}
+      >
+        {avatar ? (
+          <Image
+            source={{ uri: avatar }}
+            contentFit="cover"
+            style={{ width, height: width }}
+          />
+        ) : (
+          <LinearGradient
+            colors={["#aa80ff", "#7733ff"]}
+            start={{ x: 0.3, y: 0.3 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.fallback, { width, height: width }]}
+          >
+            {initials ? (
+              <Text
+                allowFontScaling={false}
+                style={[styles.initials, { fontSize: width * 0.36 }]}
+              >
+                {initials}
+              </Text>
+            ) : (
+              <Ionicons
+                name="person-outline"
+                size={width * 0.45}
+                color="#fff"
+              />
+            )}
+          </LinearGradient>
+        )}
+        {mode === "picker" && (
+          <View style={styles.pickerContainer}>
+            <Text style={styles.pickerText}>Değiştir</Text>
+          </View>
+        )}
+      </View>
+
+      {hasSettingsBadge && (
+        <View style={styles.badge}>
+          <Ionicons name="settings-outline" size={13} color="#fff" />
         </View>
       )}
     </Pressable>
@@ -63,13 +96,29 @@ const Avatar: React.FC<AvatarProps> = (props) => {
 export default Avatar;
 
 const styles = StyleSheet.create({
-  icon: { marginTop: 4, opacity: 0.8 },
-  pressable: {
-    backgroundColor: "lightgray",
+  circle: {
+    overflow: "hidden",
+  },
+  fallback: {
     justifyContent: "center",
     alignItems: "center",
-    overflow: "hidden",
-    position: "relative",
+  },
+  initials: {
+    color: "#fff",
+    fontWeight: "bold",
+  },
+  badge: {
+    position: "absolute",
+    right: -4,
+    bottom: -4,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 2,
+    borderColor: "#fff",
+    backgroundColor: colors.primary,
+    justifyContent: "center",
+    alignItems: "center",
   },
   pickerContainer: {
     position: "absolute",

@@ -72,7 +72,7 @@ const HomeHeader = (props: NativeStackHeaderProps) => {
       </View>
 
       {/* AVATAR */}
-      <Avatar onPress={navigateToPreferences} />
+      <Avatar onPress={navigateToPreferences} hasSettingsBadge />
     </View>
   );
 };
