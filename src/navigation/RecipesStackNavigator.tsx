@@ -74,6 +74,7 @@ const RecipesStackNavigator = () => {
         name="MealDetailsStack"
         component={MealDetails}
         options={{
+          statusBarStyle: "light",
           title: "Meal Details",
           headerBlurEffect: "light",
           headerTransparent: Platform.OS !== "android",

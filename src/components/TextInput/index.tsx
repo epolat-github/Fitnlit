@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { ComponentRef, forwardRef } from "react";
 import {
   TextInput as BaseTextInput,
   StyleSheet,
@@ -16,7 +16,7 @@ interface TextInputProps extends BaseTextInputProps {
   containerStyle?: ViewStyle;
 }
 
-export type TextInputRef = BaseTextInput;
+export type TextInputRef = ComponentRef<typeof BaseTextInput>;
 
 const TextInput = forwardRef<TextInputRef, TextInputProps>((props, ref) => {
   const { style, rightIcon, error, containerStyle, ...restProps } = props;

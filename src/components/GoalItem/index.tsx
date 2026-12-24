@@ -1,6 +1,5 @@
-import { ImageBackground } from "expo-image";
+import { ImageBackground, ImageProps } from "expo-image";
 import {
-  ImageSourcePropType,
   Pressable,
   Text,
   TextStyle,
@@ -21,7 +20,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 interface GoalItemType {
   value?: number | string;
   title: string;
-  image: ImageSourcePropType;
+  image: ImageProps["source"];
   containerStyle?: ViewStyle;
   index: number;
   onPress?: () => void;

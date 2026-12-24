@@ -56,7 +56,7 @@ const Onboarding = () => {
         flex: 1,
       }}
     >
-      <StatusBar style="light" backgroundColor="#ecf0f1" />
+      <StatusBar style="light" />
 
       {/* LOGO */}
       {/*<Image

@@ -44,6 +44,7 @@ const MealsStackNavigator = () => {
         name="Meals"
         component={Meals}
         options={{
+          statusBarStyle: "light",
           title: "Beslenme",
           headerTransparent: true,
           headerTintColor: "#fff",
@@ -66,6 +67,7 @@ const MealsStackNavigator = () => {
         name="MealDetails"
         component={MealDetails}
         options={{
+          statusBarStyle: "light",
           presentation: "modal",
           title: "Meal Details",
           headerBackButtonDisplayMode: "minimal",

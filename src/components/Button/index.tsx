@@ -21,7 +21,8 @@ import { colors, spacing } from "../../theme";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-interface ButtonProps extends PressableProps {
+interface ButtonProps extends Omit<PressableProps, "onPress"> {
+  onPress?: () => void;
   textStyle?: TextStyle;
   containerStyle?: ViewStyle;
   text: string;

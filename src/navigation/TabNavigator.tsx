@@ -78,7 +78,7 @@ const TabNavigator = () => {
         options={{
           title: "Ölçüler",
           tabBarIcon: ({ focused, color, size }) => {
-            return <AntDesign name="barschart" size={size} color={color} />;
+            return <AntDesign name="bar-chart" size={size} color={color} />;
           },
         }}
       />

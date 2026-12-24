@@ -63,6 +63,7 @@ const GoalsStackNavigator = () => {
           name="WaterGoalDetail"
           component={WaterGoalDetail}
           options={{
+            statusBarStyle: "light",
             title: "Water Goal",
           }}
         />
@@ -70,6 +71,7 @@ const GoalsStackNavigator = () => {
           name="StepGoalDetail"
           component={StepGoalDetail}
           options={{
+            statusBarStyle: "light",
             title: "Step Goal",
           }}
         />
@@ -77,6 +79,7 @@ const GoalsStackNavigator = () => {
           name="NutritionGoalDetail"
           component={NutritionGoalDetail}
           options={{
+            statusBarStyle: "light",
             title: "Nutrition Goal",
           }}
         />
@@ -84,6 +87,7 @@ const GoalsStackNavigator = () => {
           name="SleepGoalDetail"
           component={SleepGoalDetail}
           options={{
+            statusBarStyle: "light",
             title: "Sleep Goal",
           }}
         />

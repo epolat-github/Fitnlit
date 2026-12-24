@@ -1,10 +1,11 @@
+import { ReactElement } from "react";
 import { Text, View } from "react-native";
 
 import { spacing } from "../../../theme";
 
 interface EquipmentItemType {
   text: string;
-  icon: JSX.Element;
+  icon: ReactElement;
 }
 
 const EquipmentItem: React.FC<EquipmentItemType> = ({ text, icon }) => {

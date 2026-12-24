@@ -7,17 +7,10 @@
         "orientation": "portrait",
         "icon": "./assets/icon.png",
         "userInterfaceStyle": "light",
-        "newArchEnabled": true,
-        "splash": {
-            "image": "./assets/splash.png",
-            "resizeMode": "cover",
-            "backgroundColor": "#000000"
-        },
         "assetBundlePatterns": ["**/*"],
         "ios": {
             "supportsTablet": true,
-            "bundleIdentifier": "com.fitnlit.fitnlit",
-            "jsEngine": "hermes"
+            "bundleIdentifier": "com.fitnlit.fitnlit"
         },
         "android": {
             "adaptiveIcon": {
@@ -42,7 +35,21 @@
                     "supportsBackgroundPlayback": true,
                     "supportsPictureInPicture": true
                 }
-            ]
+            ],
+            "expo-image",
+            [
+                "expo-splash-screen",
+                {
+                    "image": "./assets/splash.png",
+                    "resizeMode": "cover",
+                    "backgroundColor": "#000000",
+                    "imageWidth": 200,
+                    "ios": {
+                        "enableFullScreenImage_legacy": true
+                    }
+                }
+            ],
+            "expo-status-bar"
         ]
     }
 }

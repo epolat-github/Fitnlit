@@ -48,6 +48,7 @@ const TrackingStackNavigator = () => {
         name="Trackings"
         component={Trackings}
         options={{
+          statusBarStyle: "light",
           title: "Ölçüler",
           headerStyle: {
             backgroundColor: colors.secondary,

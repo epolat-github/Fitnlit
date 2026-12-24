@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { ReactElement, useEffect, useMemo } from "react";
 import { ColorValue, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
@@ -18,7 +18,7 @@ interface DonutChartType {
   color?: ColorValue;
   maxValue?: number;
   value: number;
-  children?: JSX.Element;
+  children?: ReactElement;
 }
 
 const DonutChart: React.FC<DonutChartType> = (props) => {
@@ -71,7 +71,7 @@ const DonutChart: React.FC<DonutChartType> = (props) => {
     >
       <View
         style={{
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           justifyContent: "center",
           alignItems: "center",
         }}
