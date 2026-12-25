@@ -5,6 +5,7 @@ import { GOAL } from "./goals.type";
  * adds by hand, so it is read from the weekly goals instead.
  */
 export interface HomeResponse {
+  selectedBoughtProgramId: number | null;
   /** Empty when the user has no program. */
   workoutName: string;
   /** Counted from the start of the program. Null without a started program. */

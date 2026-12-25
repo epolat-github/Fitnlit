@@ -2,7 +2,7 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 /**
  * Navigator imports
@@ -13,7 +13,7 @@ import { useSnackbarContext } from "../context/SnackbarContext";
 import { useAppDispatch } from "../hooks/useAppDispatch";
 import { useAppSelector } from "../hooks/useAppSelector";
 import useNewDayRefresh from "../hooks/useNewDayRefresh";
-import { selectIsLoading } from "../slices/appStateSlice";
+import { preloadHome } from "../queries/preloadHome";
 import {
   resetState,
   restoreProfileAction,
@@ -37,7 +37,8 @@ const MainNavigationContainer = () => {
   const dispatch = useAppDispatch();
   const { showSnackbar } = useSnackbarContext();
   const profile = useAppSelector(selectProfile);
-  const isLoading = useAppSelector(selectIsLoading);
+  // Until the stored session is checked, a missing profile does not mean signed out.
+  const [isSessionChecked, setIsSessionChecked] = useState(false);
 
   useNewDayRefresh();
 
@@ -71,14 +72,13 @@ const MainNavigationContainer = () => {
     if (!fontsLoaded) return;
 
     try {
-      await dispatch(restoreProfileAction()).unwrap();
+      const restored = await dispatch(restoreProfileAction()).unwrap();
+
+      if (restored) await preloadHome(restored.token);
     } catch (err: any) {
       showSnackbar(err?.message, { variant: "error" });
     } finally {
-      // TODO find better way
-      setTimeout(() => {
-        SplashScreen.hideAsync();
-      }, 0);
+      setIsSessionChecked(true);
     }
   }, [dispatch, fontsLoaded, showSnackbar]);
 
@@ -86,7 +86,12 @@ const MainNavigationContainer = () => {
     initApp();
   }, [fontsLoaded, initApp]);
 
-  if (!fontsLoaded && isLoading) {
+  // The splash screen stays until the right first screen has been drawn.
+  useEffect(() => {
+    if (isSessionChecked) SplashScreen.hideAsync();
+  }, [isSessionChecked]);
+
+  if (!isSessionChecked) {
     return null;
   }
 
