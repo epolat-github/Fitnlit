@@ -1,8 +1,7 @@
-import { ReactElement, useEffect, useMemo } from "react";
+import { ReactElement, useEffect, useMemo, useRef } from "react";
 import { ColorValue, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
-  interpolate,
   useAnimatedProps,
   useSharedValue,
   withDelay,
@@ -31,37 +30,28 @@ const DonutChart: React.FC<DonutChartType> = (props) => {
     children,
   } = props;
 
-  const animationProgress = useSharedValue(0);
+  const percentage = useSharedValue(0);
+  // only the first animation waits, for the screen to open
+  const hasAppeared = useRef(false);
 
   const circumference = useMemo(() => 2 * Math.PI * radius, [radius]);
   const halfCircle = useMemo(() => radius + strokeWidth, [radius, strokeWidth]);
 
   useEffect(() => {
-    animationProgress.value = withDelay(
-      150,
-      withTiming(1, {
+    // above the target the ring stays full instead of opening again
+    percentage.value = withDelay(
+      hasAppeared.current ? 0 : 150,
+      withTiming(Math.min(value / maxValue, 1), {
         duration: 600,
         easing: Easing.bezier(0.25, 0.1, 0.25, 1),
       }),
     );
-  }, [animationProgress]);
+    hasAppeared.current = true;
+  }, [maxValue, percentage, value]);
 
-  const animatedProps = useAnimatedProps(() => {
-    // above the target the ring stays full instead of opening again
-    const percentage = Math.min(value / maxValue, 1);
-
-    const targetStrokeDashoffset = circumference * (1 - percentage);
-
-    const strokeDashoffset = interpolate(
-      animationProgress.value,
-      [0, 1],
-      [circumference, targetStrokeDashoffset],
-    );
-
-    return {
-      strokeDashoffset,
-    };
-  });
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDashoffset: circumference * (1 - percentage.value),
+  }));
 
   return (
     <View

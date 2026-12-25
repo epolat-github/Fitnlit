@@ -2,6 +2,7 @@ import { Text, View, useWindowDimensions } from "react-native";
 
 import { spacing } from "../../theme";
 import { NutritionGoalData } from "../../types/nutrition.type";
+import AnimatedNumber from "../AnimatedNumber";
 import DonutChart from "../DonutChart";
 import ProgressBar from "../ProgressBar";
 
@@ -32,9 +33,14 @@ const NutritionGoalsSection: React.FC<NutritionGoalsSectionType> = ({
           width: "100%",
         }}
         title={
-          showCurrentCalorie
-            ? `Kalori Hedefi · ${currentCalorie} kcal alındı`
-            : "Kalori Hedefi"
+          showCurrentCalorie ? (
+            <>
+              Kalori Hedefi · <AnimatedNumber value={currentCalorie} /> kcal
+              alındı
+            </>
+          ) : (
+            "Kalori Hedefi"
+          )
         }
       />
 
@@ -76,7 +82,7 @@ const NutritionGoalsSection: React.FC<NutritionGoalsSectionType> = ({
                     fontSize: 14,
                   }}
                 >
-                  {nutritionGoal.value}
+                  <AnimatedNumber value={nutritionGoal.value} />
                 </Text>
                 <View
                   style={{

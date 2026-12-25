@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { ReactNode, useEffect, useRef } from "react";
 import { ColorValue, Text, View, ViewStyle } from "react-native";
 import Animated, {
   Easing,
@@ -18,7 +18,7 @@ interface ProgressBarType {
   minValue?: number;
   value: number;
   containerStyle?: ViewStyle;
-  title?: string;
+  title?: ReactNode;
   backgroundColor?: ColorValue;
   progressColor?: string;
 }
@@ -36,6 +36,8 @@ const ProgressBar: React.FC<ProgressBarType> = (props) => {
   } = props;
 
   const innerWidthPercentage = useSharedValue(0);
+  // only the first animation waits, for the screen to open
+  const hasAppeared = useRef(false);
   const calculatedBackgroundColor = useDerivedValue(() => {
     const isFull = value >= maxValue;
 
@@ -50,12 +52,13 @@ const ProgressBar: React.FC<ProgressBarType> = (props) => {
     targetPercentage = targetPercentage >= 100 ? 100 : targetPercentage;
 
     innerWidthPercentage.value = withDelay(
-      150,
+      hasAppeared.current ? 0 : 150,
       withTiming(targetPercentage, {
         duration: 600,
         easing: Easing.bezier(0.25, 0.1, 0.25, 1),
       }),
     );
+    hasAppeared.current = true;
   }, [innerWidthPercentage, maxValue, value]);
 
   const innerWidthStyle = useAnimatedStyle(() => {
