@@ -1,22 +1,27 @@
 import { useNavigation } from "@react-navigation/native";
+import { useMemo } from "react";
 import { FlatList, StyleSheet, Text } from "react-native";
 
 import EntryItem from "../../../components/Trackings/EntryItem";
 import { TrackingStackNavigationType } from "../../../navigation/TrackingStackNavigator";
 import { useTrackings } from "../../../queries/trackings";
 import { spacing } from "../../../theme";
+import { getDailyEntries } from "../../../utils/tracking";
 
 const Entries = () => {
   const navigation = useNavigation<TrackingStackNavigationType<"Entries">>();
 
   const { data: trackings } = useTrackings();
 
-  const entries = trackings?.allEntries ?? [];
+  const entries = useMemo(
+    () => getDailyEntries(trackings?.allEntries ?? []),
+    [trackings],
+  );
 
   return (
     <FlatList
       data={entries}
-      keyExtractor={(_, index) => `entry-${entries.length - index}`}
+      keyExtractor={({ date }) => date}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.content}
       ListEmptyComponent={

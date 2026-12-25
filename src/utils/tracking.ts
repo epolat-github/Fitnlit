@@ -1,6 +1,10 @@
 import moment from "moment";
 
-import { GraphDataEntry, MeasurementKey } from "../types/trackings.type";
+import {
+  GraphDataEntry,
+  MeasurementKey,
+  TrackingEntry,
+} from "../types/trackings.type";
 
 export type MeasurementUnit = "cm" | "kg";
 
@@ -69,6 +73,15 @@ export const getMeasurementHistory = (
     // nobody measures 0, it only means there is no value
     return value ? [value] : [];
   });
+
+/**
+ * One entry for each day, with its last weight. The newest comes first, as in
+ * the API. The details are also of a whole day and have its last values.
+ */
+export const getDailyEntries = (entries: TrackingEntry[]) =>
+  entries.filter(
+    ({ date }, index) => index === 0 || date !== entries[index - 1].date,
+  );
 
 /** What a whole tick stands for: more for a wide range, so that it fits. */
 export const getTickStep = (history: number[], maxSteps: number) => {

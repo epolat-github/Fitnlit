@@ -18,7 +18,10 @@ import { TrackingStackNavigationType } from "../../../navigation/TrackingStackNa
 import { useTrackings } from "../../../queries/trackings";
 import { spacing } from "../../../theme";
 import { MeasurementKey } from "../../../types/trackings.type";
-import { getMeasurementHistory } from "../../../utils/tracking";
+import {
+  getDailyEntries,
+  getMeasurementHistory,
+} from "../../../utils/tracking";
 
 /** The add card fills the empty place in the last row. */
 const CARD_ROWS: (MeasurementKey | "ADD")[][] = [
@@ -90,6 +93,7 @@ const Trackings = () => {
     index * CARD_DELAY + (visit === 1 ? CARD_DURATION : 0);
 
   const { allEntries } = trackings;
+  const dailyEntries = getDailyEntries(allEntries);
 
   return (
     <RefreshableScrollView
@@ -146,28 +150,28 @@ const Trackings = () => {
         <Pressable
           onPress={() => navigation.navigate("Entries")}
           accessibilityRole="button"
-          accessibilityLabel={`Kayıtlarım, ${allEntries.length} kaydın hepsini göster`}
+          accessibilityLabel={`Kayıtlarım, ${dailyEntries.length} kaydın hepsini göster`}
           style={({ pressed }) => [styles.entries, pressed && styles.pressed]}
         >
           <Text style={styles.entriesText}>Kayıtlarım</Text>
           <View style={styles.entriesCount}>
-            <Text style={styles.count}>{allEntries.length}</Text>
+            <Text style={styles.count}>{dailyEntries.length}</Text>
             <Feather name="chevron-right" size={20} color="#62606E" />
           </View>
         </Pressable>
 
-        {allEntries.length === 0 && (
+        {dailyEntries.length === 0 && (
           <Text style={styles.noEntries}>
             Kilonuzu girdiğiniz günler burada listelenir.
           </Text>
         )}
 
         {/* the newest first */}
-        {allEntries.slice(0, LATEST_ENTRY_COUNT).map((entry, index) => (
+        {dailyEntries.slice(0, LATEST_ENTRY_COUNT).map((entry, index) => (
           <EntryItem
-            key={`entry-${allEntries.length - index}`}
+            key={entry.date}
             entry={entry}
-            isFirstEntry={index === allEntries.length - 1}
+            isFirstEntry={index === dailyEntries.length - 1}
             onPress={() =>
               navigation.navigate("EntryDetails", { entryDate: entry.date })
             }
