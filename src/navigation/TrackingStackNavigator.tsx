@@ -6,14 +6,23 @@ import {
 } from "@react-navigation/native-stack";
 import { Platform, Pressable } from "react-native";
 
-import { lightStatusBarOptions } from "./statusBarOptions";
+import AddMeasurement from "../screens/TrackingScreens/AddMeasurement";
+import Entries from "../screens/TrackingScreens/Entries";
 import EntryDetails from "../screens/TrackingScreens/EntryDetails";
+import MeasurementHistory from "../screens/TrackingScreens/MeasurementHistory";
 import Trackings from "../screens/TrackingScreens/Trackings";
 import UpdateMeasurements from "../screens/TrackingScreens/UpdateMeasurements";
-import { colors } from "../theme";
+import { MeasurementKey } from "../types/trackings.type";
 
 export type TrackingStackParamList = {
   Trackings: undefined;
+  MeasurementHistory: {
+    measurement: MeasurementKey;
+  };
+  AddMeasurement: {
+    measurement: MeasurementKey;
+  };
+  Entries: undefined;
   EntryDetails: {
     entryDate: string;
   };
@@ -49,13 +58,34 @@ const TrackingStackNavigator = () => {
         name="Trackings"
         component={Trackings}
         options={{
-          ...lightStatusBarOptions,
           title: "Ölçüler",
+          // the page is pulled down to refresh, it must start below the header
+          headerTransparent: false,
           headerStyle: {
-            backgroundColor: colors.secondary,
+            backgroundColor: "#fff",
           },
-          headerTintColor: "#fff",
+          headerTintColor: "#000",
         }}
+      />
+      <TrackingStack.Screen
+        name="MeasurementHistory"
+        component={MeasurementHistory}
+        options={{ title: "Ölçü Geçmişi", headerTransparent: false }}
+      />
+      <TrackingStack.Screen
+        name="AddMeasurement"
+        component={AddMeasurement}
+        options={{
+          presentation: "formSheet",
+          sheetAllowedDetents: "fitToContents",
+          sheetGrabberVisible: true,
+          headerShown: false,
+        }}
+      />
+      <TrackingStack.Screen
+        name="Entries"
+        component={Entries}
+        options={{ title: "Kayıtlarım", headerTransparent: false }}
       />
       <TrackingStack.Screen
         name="UpdateMeasurements"
@@ -63,6 +93,7 @@ const TrackingStackNavigator = () => {
         options={({ navigation }) => ({
           title: "Ölçülerimi Güncelle",
           presentation: "modal",
+          headerTransparent: false,
           headerRight: () => (
             <Pressable onPress={navigation.goBack}>
               <Feather name="x" color="#000" size={22} />

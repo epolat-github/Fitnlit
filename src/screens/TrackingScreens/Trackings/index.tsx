@@ -1,142 +1,48 @@
-import { AntDesign } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useNavigation } from "@react-navigation/native";
-import { StatusBar } from "expo-status-bar";
-import React, { useMemo, useState } from "react";
-import {
-  Dimensions,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { LineChart } from "react-native-chart-kit";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 
-import Button from "../../../components/Button";
+import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
 import QueryFallback from "../../../components/QueryFallback";
-import SegmentedControl from "../../../components/SegmentedControl";
+import RefreshableScrollView from "../../../components/RefreshableScrollView";
+import ScalePressable from "../../../components/ScalePressable";
 import TrackingsSkeleton from "../../../components/Skeletons/TrackingsSkeleton";
 import EmptyTrackings from "../../../components/Trackings/EmptyTrackings";
-import ValuesSection from "../../../components/Trackings/ValuesSection";
+import EntryItem from "../../../components/Trackings/EntryItem";
+import MeasurementCard from "../../../components/Trackings/MeasurementCard";
+import WeightCard from "../../../components/Trackings/WeightCard";
+import useMeasurementHint from "../../../hooks/useMeasurementHint";
+import useTabVisit from "../../../hooks/useTabVisit";
 import { TrackingStackNavigationType } from "../../../navigation/TrackingStackNavigator";
 import { useTrackings } from "../../../queries/trackings";
 import { spacing } from "../../../theme";
-import {
-  EntryDetailSingleValue,
-  MEASUREMENT_TYPES,
-  MeasurementKey,
-} from "../../../types/trackings.type";
-import {
-  formatDifference,
-  formatEntryDate,
-  formatStatValue,
-  getChartValues,
-  MeasurementUnit,
-} from "../../../utils/tracking";
+import { MeasurementKey } from "../../../types/trackings.type";
+import { getMeasurementHistory } from "../../../utils/tracking";
 
-const MEASUREMENTS: {
-  key: MeasurementKey;
-  type: MEASUREMENT_TYPES;
-  unit: MeasurementUnit;
-  startLabel: string;
-  differenceLabel: string;
-  /** Only the measurements with a color are drawn on the chart. */
-  chartColor?: string;
-}[] = [
-  {
-    key: "WEIGHT",
-    type: MEASUREMENT_TYPES.WEIGHT,
-    unit: "kg",
-    startLabel: "Başlangıç Kilosu",
-    differenceLabel: "Kilo Farkı",
-    chartColor: "131, 162, 107",
-  },
-  {
-    key: "CHEST",
-    type: MEASUREMENT_TYPES.CHEST,
-    unit: "cm",
-    startLabel: "Başlangıç Göğüs",
-    differenceLabel: "Göğüs Farkı",
-    chartColor: "97, 170, 181",
-  },
-  {
-    key: "WAIST",
-    type: MEASUREMENT_TYPES.WAIST,
-    unit: "cm",
-    startLabel: "Başlangıç Beli",
-    differenceLabel: "Bel Farkı",
-  },
-  {
-    key: "HIPS",
-    type: MEASUREMENT_TYPES.HIPS,
-    unit: "cm",
-    startLabel: "Başlangıç Kalçası",
-    differenceLabel: "Kalça Farkı",
-    chartColor: "6, 109, 166",
-  },
-  {
-    key: "ARM",
-    type: MEASUREMENT_TYPES.ARM,
-    unit: "cm",
-    startLabel: "Başlangıç Kolu",
-    differenceLabel: "Kol Farkı",
-  },
-  {
-    key: "TIGHT",
-    type: MEASUREMENT_TYPES.TIGHT,
-    unit: "cm",
-    startLabel: "Başlangıç Baldırı",
-    differenceLabel: "Baldır Farkı",
-  },
+/** The add card fills the empty place in the last row. */
+const CARD_ROWS: (MeasurementKey | "ADD")[][] = [
+  ["WAIST", "CHEST"],
+  ["HIPS", "ARM"],
+  ["TIGHT", "ADD"],
 ];
+
+const LATEST_ENTRY_COUNT = 10;
+
+const CARD_DELAY = 70;
+const CARD_DURATION = 400;
+/** After the first line is drawn and its dot has appeared. */
+const HINT_DELAY = 1900;
+
+const getEntering = (index: number) =>
+  FadeInDown.delay(index * CARD_DELAY).duration(CARD_DURATION);
 
 const Trackings = () => {
   const navigation = useNavigation<TrackingStackNavigationType<"Trackings">>();
 
   const { data: trackings, error, refetch } = useTrackings();
-
-  const [selectedTab, setSelectedTab] = useState<"MY_STATS" | "MY_ENTRIES">(
-    "MY_STATS",
-  );
-
-  const myStats = useMemo(() => {
-    if (!trackings) return [];
-
-    return MEASUREMENTS.flatMap(
-      ({ key, unit, startLabel, differenceLabel }) => [
-        {
-          name: startLabel,
-          value: formatStatValue(unit, trackings.summary[`start${key}`]),
-        },
-        {
-          name: differenceLabel,
-          value: formatDifference(unit, trackings.summary[`difference${key}`]),
-        },
-      ],
-    );
-  }, [trackings]);
-
-  const chartDatasets = useMemo(
-    () =>
-      MEASUREMENTS.flatMap(({ key, chartColor }) => {
-        const data =
-          chartColor && getChartValues(trackings?.graphData ?? [], key);
-
-        if (!data) return [];
-
-        return {
-          data,
-          color: (opacity = 1) => `rgba(${chartColor}, ${opacity})`,
-        };
-      }),
-    [trackings],
-  );
-
-  const navigateToEntryDetails = (entryDate: string) => {
-    navigation.navigate("EntryDetails", {
-      entryDate,
-    });
-  };
+  const visit = useTabVisit();
+  const { isHintNeeded, completeHint } = useMeasurementHint();
 
   const navigateToUpdateMeasurements = () => {
     navigation.navigate("UpdateMeasurements");
@@ -145,7 +51,7 @@ const Trackings = () => {
   if (!trackings) {
     return (
       <>
-        <StatusBar style="light" />
+        <FocusAwareStatusBar style="dark" />
         <QueryFallback
           error={error}
           onRetry={refetch}
@@ -155,169 +61,172 @@ const Trackings = () => {
     );
   }
 
-  const latestEntry = trackings.graphData.at(-1);
-
   // a new account has no measurements yet
-  if (!latestEntry) {
+  if (trackings.graphData.length === 0) {
     return (
-      <ScrollView contentInsetAdjustmentBehavior="always">
-        <StatusBar style="light" />
+      <ScrollView contentInsetAdjustmentBehavior="automatic">
+        <FocusAwareStatusBar style="dark" />
         <EmptyTrackings onAddPress={navigateToUpdateMeasurements} />
       </ScrollView>
     );
   }
 
-  const valuesData: EntryDetailSingleValue[] = MEASUREMENTS.map(
-    ({ key, type }) => ({ type, value: String(latestEntry[key]) }),
-  );
+  const getHistory = (measurement: MeasurementKey) =>
+    getMeasurementHistory(trackings.graphData, measurement);
+
+  const openMeasurement = (measurement: MeasurementKey) => {
+    // there is nothing to look at before the first value
+    if (getHistory(measurement).length === 0) {
+      navigation.navigate("AddMeasurement", { measurement });
+      return;
+    }
+
+    completeHint();
+    navigation.navigate("MeasurementHistory", { measurement });
+  };
+
+  // the cards only enter once, so later the lines do not wait for them
+  const getLineDelay = (index: number) =>
+    index * CARD_DELAY + (visit === 1 ? CARD_DURATION : 0);
+
+  const { allEntries } = trackings;
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="always">
-      <StatusBar style="light" />
-      <View
-        style={{
-          flex: 1,
-          // gap: spacing.large,
-          paddingBottom: spacing.large,
-          paddingTop: spacing.large,
-        }}
-      >
-        {/* Chart Section */}
-        {chartDatasets.length > 0 && (
-          <View style={{ height: 250 }}>
-            <LineChart
-              data={{
-                labels: trackings.graphData.map(({ EntryNumber }) =>
-                  trackings.graphData.length > 4
-                    ? `${EntryNumber}`
-                    : `Girdi ${EntryNumber}`,
-                ),
-                datasets: chartDatasets,
-              }}
-              fromZero
-              width={Dimensions.get("window").width}
-              height={230}
-              chartConfig={{
-                backgroundColor: "#fff",
-                backgroundGradientFrom: "#fff",
-                backgroundGradientTo: "#fff",
-                color: (opacity = 1) => `rgba(85, 0, 255, ${opacity})`,
-                labelColor: () => "gray",
-                propsForDots: {
-                  r: "6",
-                  strokeWidth: "2",
-                },
-              }}
-              bezier
-            />
+    <RefreshableScrollView
+      onRefresh={refetch}
+      contentContainerStyle={styles.content}
+    >
+      <FocusAwareStatusBar style="dark" />
+
+      <Animated.View entering={getEntering(0)}>
+        <WeightCard
+          entries={allEntries}
+          playKey={visit}
+          lineDelay={getLineDelay(0)}
+          nudgeDelay={isHintNeeded && visit === 1 ? HINT_DELAY : undefined}
+          onPress={() => openMeasurement("WEIGHT")}
+        />
+      </Animated.View>
+
+      {CARD_ROWS.map((row, rowIndex) => (
+        <View key={row.join()} style={styles.row}>
+          {row.map((measurement, columnIndex) => {
+            const index = 1 + rowIndex * 2 + columnIndex;
+
+            return (
+              <Animated.View
+                key={measurement}
+                entering={getEntering(index)}
+                style={styles.cell}
+              >
+                {measurement === "ADD" ? (
+                  <ScalePressable
+                    onPress={navigateToUpdateMeasurements}
+                    style={styles.addCard}
+                  >
+                    <Feather name="plus" size={24} color="#fff" />
+                    <Text style={styles.addText}>Yeni ölçüm ekle</Text>
+                  </ScalePressable>
+                ) : (
+                  <MeasurementCard
+                    measurement={measurement}
+                    history={getHistory(measurement)}
+                    playKey={visit}
+                    lineDelay={getLineDelay(index)}
+                    onPress={() => openMeasurement(measurement)}
+                  />
+                )}
+              </Animated.View>
+            );
+          })}
+        </View>
+      ))}
+
+      <Animated.View entering={getEntering(7)}>
+        <Pressable
+          onPress={() => navigation.navigate("Entries")}
+          accessibilityRole="button"
+          accessibilityLabel={`Kayıtlarım, ${allEntries.length} kaydın hepsini göster`}
+          style={({ pressed }) => [styles.entries, pressed && styles.pressed]}
+        >
+          <Text style={styles.entriesText}>Kayıtlarım</Text>
+          <View style={styles.entriesCount}>
+            <Text style={styles.count}>{allEntries.length}</Text>
+            <Feather name="chevron-right" size={20} color="#62606E" />
           </View>
+        </Pressable>
+
+        {allEntries.length === 0 && (
+          <Text style={styles.noEntries}>
+            Kilonuzu girdiğiniz günler burada listelenir.
+          </Text>
         )}
 
-        <View
-          style={{
-            paddingHorizontal: spacing.medium,
-            gap: spacing.large,
-          }}
-        >
-          {/* Values Section */}
-          <ValuesSection values={valuesData} />
-
-          <Button
-            text="Ölçülerimi Güncelle"
-            onPress={navigateToUpdateMeasurements}
+        {/* the newest first */}
+        {allEntries.slice(0, LATEST_ENTRY_COUNT).map((entry, index) => (
+          <EntryItem
+            key={`entry-${allEntries.length - index}`}
+            entry={entry}
+            isFirstEntry={index === allEntries.length - 1}
+            onPress={() =>
+              navigation.navigate("EntryDetails", { entryDate: entry.date })
+            }
           />
-
-          {/* Detailed stats section */}
-          <View style={{ gap: spacing.large }}>
-            <SegmentedControl
-              options={[
-                { label: "Ölçülerim", value: "MY_STATS" },
-                { label: "Girdilerim", value: "MY_ENTRIES" },
-              ]}
-              value={selectedTab}
-              onChange={setSelectedTab}
-            />
-
-            {selectedTab === "MY_STATS" &&
-              myStats.map((stat) => (
-                <View
-                  key={stat.name}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    paddingHorizontal: spacing.small,
-                  }}
-                >
-                  <Text>{stat.name}</Text>
-                  <Text>{stat.value}</Text>
-                </View>
-              ))}
-
-            {selectedTab === "MY_ENTRIES" &&
-              trackings.allEntries.length === 0 && (
-                <Text style={{ color: "gray", textAlign: "center" }}>
-                  Kilonuzu girdiğiniz günler burada listelenir.
-                </Text>
-              )}
-
-            {selectedTab === "MY_ENTRIES" &&
-              trackings.allEntries.map((entry, index) => (
-                <Pressable
-                  key={`entry-${index}`}
-                  onPress={() => navigateToEntryDetails(entry.date)}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    borderBottomColor: "gray",
-                    borderBottomWidth: StyleSheet.hairlineWidth,
-                    paddingBottom: spacing.medium,
-                  }}
-                >
-                  <View
-                    style={{
-                      flexDirection: "column",
-                      alignItems: "flex-start",
-                      paddingHorizontal: spacing.small,
-                      gap: spacing.tiny,
-                    }}
-                  >
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        gap: spacing.medium,
-                        alignItems: "center",
-                      }}
-                    >
-                      <Text style={{ fontSize: 16 }}>
-                        {formatStatValue("kg", entry.weight)}
-                      </Text>
-                      {index === trackings.allEntries.length - 1 && (
-                        <View
-                          style={{
-                            backgroundColor: "#C4D6B0",
-                            padding: spacing.small,
-                            borderRadius: spacing.medium,
-                          }}
-                        >
-                          <Text style={{ fontSize: 12 }}>İlk girdi</Text>
-                        </View>
-                      )}
-                    </View>
-                    <Text style={{ color: "gray" }}>
-                      {formatEntryDate(entry.date)}
-                    </Text>
-                  </View>
-
-                  <AntDesign name="caret-right" size={18} color="lightgray" />
-                </Pressable>
-              ))}
-          </View>
-        </View>
-      </View>
-    </ScrollView>
+        ))}
+      </Animated.View>
+    </RefreshableScrollView>
   );
 };
+
+const styles = StyleSheet.create({
+  content: {
+    gap: spacing.medium,
+    padding: spacing.medium,
+  },
+  row: {
+    flexDirection: "row",
+    gap: spacing.medium,
+  },
+  cell: {
+    flex: 1,
+  },
+  addCard: {
+    height: 106,
+    justifyContent: "space-between",
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: "#16151D",
+  },
+  addText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  pressed: {
+    opacity: 0.6,
+  },
+  entries: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    minHeight: 52,
+  },
+  entriesText: {
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  entriesCount: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.tiny,
+  },
+  noEntries: {
+    color: "#62606E",
+  },
+  count: {
+    fontSize: 16,
+    color: "#62606E",
+  },
+});
 
 export default Trackings;

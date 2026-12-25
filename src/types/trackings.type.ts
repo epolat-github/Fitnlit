@@ -11,8 +11,13 @@ export type GraphDataEntry = Record<MeasurementKey, number | string> & {
   EntryNumber: number;
 };
 
+export interface TrackingEntry {
+  date: string;
+  weight: string;
+}
+
 export interface Trackings {
-  allEntries: { date: string; weight: string }[];
+  allEntries: TrackingEntry[];
   graphData: GraphDataEntry[];
   summary: Record<
     `start${MeasurementKey}` | `difference${MeasurementKey}`,

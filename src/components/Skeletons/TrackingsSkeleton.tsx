@@ -1,46 +1,84 @@
-import { ScrollView, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import MeasurementValuesSkeleton from "./MeasurementValuesSkeleton";
 import { spacing } from "../../theme";
 import SkeletonLoader from "../SkeletonLoader";
 
-const TrackingsSkeleton = () => (
-  <ScrollView contentInsetAdjustmentBehavior="always" scrollEnabled={false}>
-    <View
-      style={{
-        paddingHorizontal: spacing.medium,
-        paddingVertical: spacing.large,
-        gap: spacing.large,
-      }}
-    >
-      {/* chart */}
-      <SkeletonLoader style={{ height: 226, borderRadius: spacing.medium }} />
-
-      <MeasurementValuesSkeleton />
-
-      {/* button and tabs */}
-      <SkeletonLoader style={{ height: 50, borderRadius: spacing.medium }} />
-      <SkeletonLoader style={{ height: 30, borderRadius: spacing.small }} />
-
-      {[0, 1, 2, 3, 4, 5].map((index) => (
-        <View
-          key={`stat-${index}`}
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            paddingHorizontal: spacing.small,
-          }}
-        >
-          <SkeletonLoader
-            style={{ width: 130, height: 17, borderRadius: spacing.tiny }}
-          />
-          <SkeletonLoader
-            style={{ width: 50, height: 17, borderRadius: spacing.tiny }}
-          />
-        </View>
-      ))}
+const CardSkeleton = () => (
+  <View style={styles.card}>
+    <View style={styles.spread}>
+      <SkeletonLoader style={{ ...styles.line, width: 48, height: 14 }} />
+      <SkeletonLoader style={{ ...styles.line, width: 44, height: 14 }} />
     </View>
-  </ScrollView>
+    <View style={styles.spread}>
+      <SkeletonLoader style={{ ...styles.line, width: 70, height: 26 }} />
+      <SkeletonLoader style={{ ...styles.line, width: 50, height: 30 }} />
+    </View>
+  </View>
 );
+
+/** Same layout as Trackings: the weight, three rows of cards, the entries. */
+const TrackingsSkeleton = () => (
+  <View style={styles.container}>
+    <View style={[styles.card, styles.weightCard]}>
+      <View style={styles.spread}>
+        <View style={{ gap: spacing.small }}>
+          <SkeletonLoader style={{ ...styles.line, width: 40, height: 16 }} />
+          <SkeletonLoader style={{ ...styles.line, width: 130, height: 44 }} />
+        </View>
+        <SkeletonLoader style={{ ...styles.line, width: 72, height: 22 }} />
+      </View>
+      <SkeletonLoader style={{ ...styles.line, height: 60 }} />
+    </View>
+
+    {[0, 1, 2].map((row) => (
+      <View key={`row-${row}`} style={styles.row}>
+        <CardSkeleton />
+        <CardSkeleton />
+      </View>
+    ))}
+
+    <View style={[styles.spread, styles.entries]}>
+      <SkeletonLoader style={{ ...styles.line, width: 100, height: 20 }} />
+      <SkeletonLoader style={{ ...styles.line, width: 40, height: 20 }} />
+    </View>
+  </View>
+);
+
+const styles = StyleSheet.create({
+  container: {
+    gap: spacing.medium,
+    padding: spacing.medium,
+  },
+  row: {
+    flexDirection: "row",
+    gap: spacing.medium,
+  },
+  card: {
+    flex: 1,
+    height: 106,
+    justifyContent: "space-between",
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: "#F5F3FC",
+  },
+  weightCard: {
+    flex: 0,
+    height: 194,
+    padding: 18,
+  },
+  spread: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+  line: {
+    borderRadius: 6,
+    backgroundColor: "#DDD7F2",
+  },
+  entries: {
+    alignItems: "center",
+    height: 52,
+  },
+});
 
 export default TrackingsSkeleton;

@@ -4,6 +4,20 @@ import { GraphDataEntry, MeasurementKey } from "../types/trackings.type";
 
 export type MeasurementUnit = "cm" | "kg";
 
+export const MEASUREMENTS: Record<
+  MeasurementKey,
+  { label: string; unit: MeasurementUnit }
+> = {
+  WEIGHT: { label: "Kilo", unit: "kg" },
+  WAIST: { label: "Bel", unit: "cm" },
+  CHEST: { label: "Göğüs", unit: "cm" },
+  HIPS: { label: "Kalça", unit: "cm" },
+  ARM: { label: "Kol", unit: "cm" },
+  TIGHT: { label: "Baldır", unit: "cm" },
+};
+
+export const MEASUREMENT_KEYS = Object.keys(MEASUREMENTS) as MeasurementKey[];
+
 /** Reads "72.5" as well as "72,5"; returns null when there is no value. */
 export const parseMeasurement = (value?: string | number | null) => {
   if (value === undefined || value === null || value === "") return null;
@@ -13,7 +27,7 @@ export const parseMeasurement = (value?: string | number | null) => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
-const formatNumber = (value: number) => String(value).replace(".", ",");
+export const formatNumber = (value: number) => String(value).replace(".", ",");
 
 export const formatStatValue = (
   unit: MeasurementUnit,
@@ -27,31 +41,50 @@ export const formatStatValue = (
   return `${formatNumber(parsed)} ${unit}`;
 };
 
-/** The API sends "start - current", people read the change the other way. */
-export const formatDifference = (unit: MeasurementUnit, value?: string) => {
-  const parsed = parseMeasurement(value);
+/** "-6,7 kg" when the value went down, "+1,2 cm" when it went up. */
+export const formatChange = (
+  unit: MeasurementUnit,
+  from: number,
+  to: number,
+) => {
+  const change = Number((to - from).toFixed(2));
 
-  if (parsed === null) return "-";
-  if (parsed === 0) return `0 ${unit}`;
+  if (change === 0) return `0 ${unit}`;
 
-  return `${parsed > 0 ? "-" : "+"}${formatNumber(Math.abs(parsed))} ${unit}`;
+  return `${change > 0 ? "+" : "-"}${formatNumber(Math.abs(change))} ${unit}`;
 };
 
 /**
- * Chart values of one measurement, or null when it was never entered. Entries
- * from before its first value use that value, because the chart would draw
- * missing ones as 0.
+ * All values of one measurement, the oldest first. Starts with the first entry
+ * that has the measurement; the API repeats the last value for later entries
+ * without it.
  */
-export const getChartValues = (
+export const getMeasurementHistory = (
   entries: GraphDataEntry[],
   key: MeasurementKey,
-) => {
-  const values = entries.map((entry) => parseMeasurement(entry[key]));
-  const firstValue = values.find((value) => value !== null);
+) =>
+  entries.flatMap((entry) => {
+    const value = parseMeasurement(entry[key]);
 
-  if (firstValue === undefined || firstValue === null) return null;
+    // nobody measures 0, it only means there is no value
+    return value ? [value] : [];
+  });
 
-  return values.map((value) => value ?? firstValue);
+/** What a whole tick stands for: more for a wide range, so that it fits. */
+export const getTickStep = (history: number[], maxSteps: number) => {
+  const range = Math.max(...history) - Math.min(...history);
+
+  return 10 ** Math.ceil(Math.log10(Math.max(range / maxSteps, 1)));
+};
+
+/** "Bugün", "2 Ekim", or "2 Ekim 2025" for another year. */
+export const formatShortEntryDate = (date: string) => {
+  const day = moment(date, "YYYY-MM-DD");
+  const today = moment();
+
+  if (day.isSame(today, "day")) return "Bugün";
+
+  return day.format(day.isSame(today, "year") ? "D MMMM" : "D MMMM YYYY");
 };
 
 export const formatEntryDate = (date: string) => {
