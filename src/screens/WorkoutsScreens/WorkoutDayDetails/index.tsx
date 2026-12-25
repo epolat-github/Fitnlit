@@ -1,28 +1,36 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import Octicons from "@expo/vector-icons/Octicons";
+import Feather from "@expo/vector-icons/Feather";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useMemo } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { useEffect } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import Button from "../../../components/Button";
 import ExerciseCard from "../../../components/ExerciseCard";
-import EquipmentItem from "../../../components/Workouts/EquipmentItem";
+import EquipmentList from "../../../components/Workouts/EquipmentList";
+import WorkoutProgress from "../../../components/Workouts/WorkoutProgress";
+import useFinishWorkout from "../../../hooks/useFinishWorkout";
 import useHiddenBottomEdge from "../../../hooks/useHiddenBottomEdge";
-import { EQUIPMENT_LIST } from "../../../mockupData";
 import {
   WorkoutsStackNavigationRouteProp,
   WorkoutsStackNavigationType,
 } from "../../../navigation/WorkoutsStackNavigator";
-import { spacing } from "../../../theme";
-import { Exercise } from "../../../types/exercise.type";
+import { useWorkoutDay } from "../../../queries/workoutPlan";
+import { colors, spacing } from "../../../theme";
+import {
+  formatRest,
+  getDoneCount,
+  isExerciseDone,
+} from "../../../utils/workouts";
 
 const WorkoutDayDetails = () => {
   const navigation =
     useNavigation<WorkoutsStackNavigationType<"WorkoutDayDetails">>();
   const {
-    params: { dayName, dayDetails },
+    params: { dayName, date },
   } = useRoute<WorkoutsStackNavigationRouteProp<"WorkoutDayDetails">>();
+
+  const day = useWorkoutDay(date);
+  const { confirmFinish, isPending } = useFinishWorkout();
 
   useHiddenBottomEdge();
 
@@ -32,118 +40,175 @@ const WorkoutDayDetails = () => {
     });
   }, [dayName, navigation]);
 
-  const equipments = useMemo(() => {
-    return dayDetails.reduce<string[]>(
-      (result, current) => [...result, ...current.equipments],
-      [],
+  // the week or the program has changed while the screen was open
+  if (!day) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center" }}>
+        <Text style={{ color: "gray", textAlign: "center" }}>
+          Bu gün artık programınızda değil
+        </Text>
+      </View>
     );
-  }, [dayDetails]);
+  }
 
-  const navigateToExerciseDetails = (exercise: Exercise) => {
-    navigation.navigate("ExerciseDetails", {
-      exercise,
-    });
-  };
+  const exercises = day.boughtProgramDetailDTOs;
+  const equipments = [
+    ...new Set(exercises.flatMap((exercise) => exercise.exersiceEquipments)),
+  ];
 
-  const navigateToWorkoutHelper = () => {
-    navigation.navigate("WorkoutHelper");
+  const doneCount = getDoneCount(day);
+  // only the workout of today can be done
+  const isActive = day.isToday && !day.isCompleted;
+
+  const getStartText = () => {
+    if (!isActive) return "Egzersizleri İzle";
+
+    return doneCount > 0 ? "Antrenmana Devam Et" : "Antrenmana Başla";
   };
 
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="always"
-      // stickyHeaderIndices={[1]}
-      contentContainerStyle={{
-        paddingVertical: spacing.medium,
-        gap: spacing.medium,
-      }}
+      style={styles.page}
+      contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       <StatusBar style="dark" />
-      {/* EQUIPMENTS */}
-      <View
-        style={{
-          gap: spacing.medium,
-          paddingHorizontal: spacing.medium,
-        }}
-      >
-        <Text
-          style={{
-            fontSize: 18,
-            fontWeight: "600",
-          }}
-        >
-          Bugün için gerekli ekipmanlar
-        </Text>
-        <View
-          style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            rowGap: spacing.small,
-          }}
-        >
-          {equipments.map((equipment, index) => (
-            <EquipmentItem
-              key={`equipment-${index}`}
-              text={EQUIPMENT_LIST[index]}
-              icon={<Octicons name="dash" size={20} />}
-            />
-          ))}
-        </View>
-      </View>
 
-      <View
-        style={{
-          paddingHorizontal: spacing.medium,
-          paddingVertical: spacing.large,
-        }}
-      >
+      <View style={styles.overview}>
+        <View style={styles.header}>
+          <Text style={styles.title}>{exercises.length} egzersiz</Text>
+          {doneCount > 0 && (
+            <Text style={styles.progressText}>
+              {day.isCompleted
+                ? "Tamamlandı"
+                : `${doneCount} / ${exercises.length} yapıldı`}
+            </Text>
+          )}
+        </View>
+
+        {(day.isToday || doneCount > 0) && (
+          <WorkoutProgress total={exercises.length} doneCount={doneCount} />
+        )}
+
+        {equipments.length > 0 && (
+          <View style={styles.equipments}>
+            <Text style={styles.label}>Gerekli ekipmanlar</Text>
+            <EquipmentList equipments={equipments} />
+          </View>
+        )}
+
         <Button
-          text="Antrenmana Başla"
-          textStyle={{
-            fontWeight: "bold",
-          }}
-          onPress={navigateToWorkoutHelper}
+          text={getStartText()}
+          textStyle={isActive ? styles.buttonText : styles.quietButtonText}
+          containerStyle={isActive ? undefined : styles.quietButton}
+          onPress={() => navigation.navigate("WorkoutHelper", { date })}
         />
       </View>
 
-      <View
-        style={{
-          paddingHorizontal: spacing.medium,
-        }}
-      >
-        {dayDetails.map((detail, index) => (
-          <View key={`detail-${index}`}>
+      <View>
+        {exercises.map((exercise, index) => (
+          <View key={`exercise-${index}`}>
             <ExerciseCard
-              onPress={() => navigateToExerciseDetails(detail)}
-              exercise={detail}
+              onPress={() =>
+                navigation.navigate("ExerciseDetails", { exercise })
+              }
+              order={index + 1}
+              name={exercise.exersiceName}
+              description={exercise.description}
+              note={exercise.note}
+              equipments={exercise.exersiceEquipments}
+              isDone={isExerciseDone(day, index)}
             />
 
-            {/* rest notifier and complete the day button */}
-            <View
-              style={{
-                alignItems: "center",
-                gap: spacing.small,
-                marginVertical: spacing.medium,
-              }}
-            >
-              <View
-                style={{ height: 30, width: 2, backgroundColor: "lightgray" }}
-              />
-              {index !== dayDetails.length - 1 ? (
-                <Text>60 saniye dinlenme</Text>
-              ) : (
-                <Button text="Günü Tamamla" />
-              )}
-              <View
-                style={{ height: 30, width: 2, backgroundColor: "lightgray" }}
-              />
-            </View>
+            {index < exercises.length - 1 && (
+              <View style={styles.rest}>
+                {exercise.rest > 0 && (
+                  <>
+                    <Feather name="clock" size={14} color={colors.textMuted} />
+                    <Text style={styles.restText}>
+                      {formatRest(exercise.rest)}
+                    </Text>
+                  </>
+                )}
+              </View>
+            )}
           </View>
         ))}
       </View>
+
+      {/* for a workout that was done without the player */}
+      {isActive && (
+        <Button
+          text="Günü Tamamla"
+          textStyle={styles.quietButtonText}
+          containerStyle={styles.quietButton}
+          isLoading={isPending}
+          onPress={() => confirmFinish(date)}
+        />
+      )}
     </ScrollView>
   );
 };
 
 export default WorkoutDayDetails;
+
+const styles = StyleSheet.create({
+  page: {
+    backgroundColor: colors.background,
+  },
+  content: {
+    gap: spacing.large,
+    paddingHorizontal: spacing.medium,
+    paddingVertical: spacing.medium,
+  },
+  overview: {
+    gap: 16,
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: colors.text,
+  },
+  progressText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.primary,
+  },
+  equipments: {
+    gap: spacing.small,
+  },
+  label: {
+    fontSize: 14,
+    color: colors.textMuted,
+  },
+  buttonText: {
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  quietButton: {
+    backgroundColor: colors.tint,
+  },
+  quietButtonText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.primary,
+  },
+  rest: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    minHeight: spacing.medium,
+    paddingVertical: spacing.medium,
+  },
+  restText: {
+    fontSize: 14,
+    color: colors.textMuted,
+  },
+});

@@ -1,10 +1,9 @@
-import Feather from "@expo/vector-icons/Feather";
 import { RouteProp } from "@react-navigation/native";
 import {
   NativeStackNavigationProp,
   createNativeStackNavigator,
 } from "@react-navigation/native-stack";
-import { Platform, Pressable } from "react-native";
+import { Platform } from "react-native";
 
 import { lightStatusBarOptions } from "./statusBarOptions";
 import ExerciseDetails from "../screens/WorkoutsScreens/ExerciseDetails";
@@ -12,17 +11,21 @@ import ExerciseList from "../screens/WorkoutsScreens/ExerciseList";
 import WorkoutDayDetails from "../screens/WorkoutsScreens/WorkoutDayDetails";
 import WorkoutHelper from "../screens/WorkoutsScreens/WorkoutHelper";
 import Workouts from "../screens/WorkoutsScreens/Workouts";
-import { Exercise } from "../types/exercise.type";
+import { WorkoutExercise } from "../types/workouts.type";
 
 export type WorkoutsStackParamList = {
   Workouts: undefined;
-  WorkoutHelper: undefined;
+  WorkoutHelper: {
+    /** YYYY-MM-DD, a day of this week. */
+    date: string;
+  };
   ExerciseDetails: {
-    exercise: Exercise;
+    exercise: WorkoutExercise;
   };
   WorkoutDayDetails: {
     dayName: string;
-    dayDetails: Exercise[];
+    /** YYYY-MM-DD, a day of this week. */
+    date: string;
   };
   ExerciseList: undefined;
   ProgramCategories: undefined;
@@ -65,7 +68,6 @@ const WorkoutsStackNavigator = () => {
         name="ExerciseDetails"
         component={ExerciseDetails}
         options={{
-          animation: "fade",
           title: "Egzersiz Detayları",
           headerBlurEffect: "light",
           headerTransparent: Platform.OS !== "android",
@@ -75,7 +77,6 @@ const WorkoutsStackNavigator = () => {
         name="WorkoutDayDetails"
         component={WorkoutDayDetails}
         options={{
-          animation: "fade",
           title: "",
           headerBlurEffect: "light",
           headerTransparent: Platform.OS !== "android",
@@ -95,15 +96,10 @@ const WorkoutsStackNavigator = () => {
       <WorkoutsStack.Screen
         name="WorkoutHelper"
         component={WorkoutHelper}
-        options={({ navigation }) => ({
+        options={{
           presentation: "fullScreenModal",
           headerShown: false,
-          headerRight: () => (
-            <Pressable onPress={navigation.goBack}>
-              <Feather name="x" color="#000" size={22} />
-            </Pressable>
-          ),
-        })}
+        }}
       />
     </WorkoutsStack.Navigator>
   );

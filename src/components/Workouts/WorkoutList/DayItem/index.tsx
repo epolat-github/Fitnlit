@@ -1,221 +1,219 @@
 import Feather from "@expo/vector-icons/Feather";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
-import moment from "moment";
-import { useCallback, useMemo, useState } from "react";
-import { LayoutChangeEvent, Pressable, Text, View } from "react-native";
+import { LayoutChangeEvent, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { WorkoutsStackNavigationType } from "../../../../navigation/WorkoutsStackNavigator";
-import { spacing } from "../../../../theme";
-import { Exercise } from "../../../../types/exercise.type";
-import { toFirstLetterCapital } from "../../../../utils/text";
-import AnimatedBottomSheet from "../../../AnimatedBottomSheet";
-import Button from "../../../Button";
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+import { colors, spacing } from "../../../../theme";
+import { WorkoutDay } from "../../../../types/workouts.type";
+import { getDoneCount, isExerciseDone } from "../../../../utils/workouts";
+import ScalePressable from "../../../ScalePressable";
 
 interface ExerciseItemType {
   onPress: () => unknown;
-  onDelete: () => unknown;
-  isEditEnabled: boolean;
-  exercise: Exercise;
+  name: string;
+  isDone: boolean;
 }
 
-const ExerciseItem: React.FC<ExerciseItemType> = (props) => {
-  const { exercise, isEditEnabled, onPress, onDelete } = props;
-
-  return (
-    <AnimatedPressable onPress={onPress}>
-      <View
-        style={{
-          backgroundColor: "#f1f1f1",
-          borderRadius: 8,
-          paddingHorizontal: spacing.medium,
-          paddingVertical: spacing.tiny,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: spacing.tiny,
-          overflow: "hidden",
-        }}
-      >
-        {exercise.isCompleted && (
-          <Feather name="check" size={16} color="black" />
-        )}
-
-        <Text>{exercise.name}</Text>
-
-        {isEditEnabled && (
-          <AnimatedPressable onPress={onDelete}>
-            <Feather name="x" size={16} color="tomato" />
-          </AnimatedPressable>
-        )}
-      </View>
-    </AnimatedPressable>
-  );
-};
+const ExerciseItem: React.FC<ExerciseItemType> = ({
+  name,
+  isDone,
+  onPress,
+}) => (
+  <ScalePressable onPress={onPress} hitSlop={EXERCISE_GAP / 2}>
+    <View style={[styles.exercise, isDone && styles.exerciseDone]}>
+      {isDone && <Feather name="check" size={14} color={colors.primary} />}
+      <Text style={[styles.exerciseName, isDone && styles.exerciseNameDone]}>
+        {name}
+      </Text>
+    </View>
+  </ScalePressable>
+);
 
 interface DayItemType {
-  day: string;
+  name: string;
   index: number;
-  isRestDay?: boolean;
-  data?: Exercise[];
-  isEditEnabled: boolean;
+  day: WorkoutDay;
+  /** Chosen in the week above the list. */
+  isSelected: boolean;
   onDayLayout: (index: number, yPosition: number) => void;
 }
 
 const DayItem: React.FC<DayItemType> = (props) => {
-  const { day, index, data, isEditEnabled, onDayLayout } = props;
-
-  const isRestDay = !data;
+  const { name, index, day, isSelected, onDayLayout } = props;
 
   const navigation = useNavigation<WorkoutsStackNavigationType<"Workouts">>();
 
-  const isCurrentDay = useMemo(() => moment().day() - 1 === index, [index]); // moment starts from sunday
+  const exercises = day.boughtProgramDetailDTOs;
+  const isEmpty = exercises.length === 0;
+  const doneCount = getDoneCount(day);
 
-  const [exerciseToDelete, setExerciseToDelete] = useState<Exercise>();
+  const getSummary = () => {
+    if (day.programDay === null) return "Program başlamamıştı";
+    if (isEmpty) return "Dinlenme günü";
+    if (day.isCompleted) return "Tamamlandı";
+
+    return doneCount > 0
+      ? `${doneCount} / ${exercises.length} yapıldı`
+      : `${exercises.length} egzersiz`;
+  };
 
   const onLayout = (event: LayoutChangeEvent) => {
     onDayLayout(index, event.nativeEvent.layout.y);
   };
 
-  const navigateToExerciseDetails = useCallback(
-    (exercise: Exercise) => {
-      navigation.navigate("ExerciseDetails", {
-        exercise,
-      });
-    },
-    [navigation],
-  );
-
-  const navigateToWorkoutDayDetails = useCallback(() => {
-    if (!data) return;
-
-    navigation.navigate("WorkoutDayDetails", {
-      dayName: day,
-      dayDetails: data,
-    });
-  }, [data, day, navigation]);
-
-  const navigateToExerciseList = useCallback(() => {
-    navigation.navigate("ExerciseList");
-  }, [navigation]);
-
-  const onDeleteExercise = useCallback(async (exercise: Exercise) => {
-    setExerciseToDelete(exercise);
-  }, []);
-
   return (
-    <AnimatedPressable
-      onPress={isRestDay ? navigateToExerciseList : navigateToWorkoutDayDetails}
-      entering={FadeInDown.delay(index * 100)}
-      style={{
-        paddingHorizontal: spacing.medium,
-        paddingVertical: spacing.medium,
-        backgroundColor: "#fff",
-        borderRadius: 10,
-        width: "100%",
-        gap: spacing.large,
-      }}
+    <Animated.View
+      entering={FadeInDown.delay(index * 50)}
+      style={styles.container}
       onLayout={onLayout}
     >
-      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-        <Text
-          style={{
-            fontWeight: "bold",
-            fontSize: 20,
-            color: isCurrentDay ? "#8B80F8" : "#000",
-          }}
-        >
-          {`${toFirstLetterCapital(day)}${isCurrentDay ? " - bugün" : ""}`}
-        </Text>
-
-        {/* <Pressable onPress={navigateToExerciseList}>
-          <Ionicons name="add-circle-outline" size={25} />
-        </Pressable> */}
-      </View>
-
-      {isRestDay && (
-        <View>
-          <Text
-            style={{
-              color: "gray",
-              fontWeight: "600",
-              fontSize: 20,
-            }}
-          >
-            Rest Day
-          </Text>
-        </View>
-      )}
-
-      {!isRestDay && (
-        <View
-          style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            gap: spacing.medium,
-          }}
-        >
-          {data.map((exercise, index) => (
-            <ExerciseItem
-              key={`exercise-item-${index}`}
-              onPress={() => navigateToExerciseDetails(exercise)}
-              exercise={exercise}
-              isEditEnabled={isEditEnabled}
-              onDelete={() => onDeleteExercise(exercise)}
-            />
-          ))}
-        </View>
-      )}
-
-      <AnimatedBottomSheet
-        open={!!exerciseToDelete}
-        closeModal={() => setExerciseToDelete(undefined)}
+      <ScalePressable
+        disabled={isEmpty}
+        accessibilityRole={isEmpty ? "none" : "button"}
+        accessibilityState={{ selected: isSelected }}
+        onPress={() =>
+          navigation.navigate("WorkoutDayDetails", {
+            dayName: name,
+            date: day.date,
+          })
+        }
+        style={[styles.card, isSelected && styles.cardSelected]}
       >
-        <View
-          style={{
-            paddingHorizontal: spacing.medium,
-            paddingVertical: spacing.medium,
-            alignItems: "center",
-            gap: spacing.large,
-          }}
-        >
-          <View
-            style={{
-              gap: spacing.small,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 20,
-                fontWeight: "bold",
-                textAlign: "center",
-              }}
-            >
-              Delete Exercise
-            </Text>
-            <Text
-              style={{
-                textAlign: "center",
-                lineHeight: 22,
-              }}
-            >
-              Are you sure you want to remove this exercise from the day?
-            </Text>
+        <View style={styles.header}>
+          <View style={styles.title}>
+            <Text style={styles.name}>{name}</Text>
+            {day.isToday && <Text style={styles.badge}>Bugün</Text>}
           </View>
 
-          <Button
-            text="Remove"
-            containerStyle={{
-              backgroundColor: "red",
-            }}
-            onPress={() => setExerciseToDelete(undefined)}
-          />
+          <View style={styles.summary}>
+            {day.isCompleted && (
+              <Feather name="check-circle" size={16} color={colors.primary} />
+            )}
+            <Text
+              style={[
+                styles.summaryText,
+                day.isCompleted && styles.summaryTextDone,
+              ]}
+            >
+              {getSummary()}
+            </Text>
+            {!isEmpty && (
+              <Feather
+                name="chevron-right"
+                size={20}
+                color={colors.textMuted}
+                // the icon has empty space around it
+                style={styles.chevron}
+              />
+            )}
+          </View>
         </View>
-      </AnimatedBottomSheet>
-    </AnimatedPressable>
+
+        {!isEmpty && (
+          <View style={styles.exercises}>
+            {exercises.map((exercise, exerciseIndex) => (
+              <ExerciseItem
+                key={`exercise-item-${exerciseIndex}`}
+                name={exercise.exersiceName}
+                isDone={isExerciseDone(day, exerciseIndex)}
+                onPress={() =>
+                  navigation.navigate("ExerciseDetails", { exercise })
+                }
+              />
+            ))}
+          </View>
+        )}
+      </ScalePressable>
+    </Animated.View>
   );
 };
 
 export default DayItem;
+
+const EXERCISE_GAP = spacing.small;
+
+const styles = StyleSheet.create({
+  container: {
+    width: "100%",
+  },
+  card: {
+    padding: 16,
+    gap: spacing.medium,
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: "#fff",
+  },
+  cardSelected: {
+    borderColor: colors.secondary,
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: spacing.small,
+  },
+  title: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.small,
+  },
+  name: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: colors.text,
+  },
+  badge: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.primary,
+    backgroundColor: colors.tint,
+    paddingHorizontal: spacing.small,
+    paddingVertical: 3,
+    borderRadius: 10,
+    overflow: "hidden",
+  },
+  summary: {
+    flexShrink: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.tiny,
+  },
+  chevron: {
+    marginRight: -5,
+  },
+  summaryText: {
+    flexShrink: 1,
+    fontSize: 14,
+    color: colors.textMuted,
+  },
+  summaryTextDone: {
+    fontWeight: "600",
+    color: colors.primary,
+  },
+  exercises: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: EXERCISE_GAP,
+  },
+  exercise: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.tiny,
+    minHeight: 36,
+    paddingHorizontal: spacing.medium,
+    backgroundColor: "#F3F2F7",
+    borderRadius: 10,
+  },
+  exerciseDone: {
+    backgroundColor: colors.tint,
+  },
+  exerciseName: {
+    fontSize: 14,
+    color: colors.text,
+  },
+  exerciseNameDone: {
+    color: colors.primary,
+  },
+});

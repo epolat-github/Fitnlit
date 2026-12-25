@@ -1,14 +1,35 @@
-import { useHeaderHeight } from "@react-navigation/elements";
 import moment from "moment";
-import { ComponentRef, useCallback, useEffect, useRef, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { useCallback, useState } from "react";
+import { Platform, View } from "react-native";
 
-import DaySelector from "../../../components/DaySelector";
+import DaySelectorHeader from "../../../components/DaySelectorHeader";
 import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
+import QueryFallback from "../../../components/QueryFallback";
+import RefreshableScrollView from "../../../components/RefreshableScrollView";
+import WorkoutsSkeleton from "../../../components/Skeletons/WorkoutsSkeleton";
+import NoProgram from "../../../components/Workouts/NoProgram";
 import WorkoutList from "../../../components/Workouts/WorkoutList";
+import { useSnackbarContext } from "../../../context/SnackbarContext";
+import { useWorkoutPlan } from "../../../queries/workoutPlan";
 import { colors, spacing } from "../../../theme";
 
+/**
+ * iOS leaves out the space for the floating tab bar when the page is scrolled
+ * from code. Without this, a chosen Sunday stays behind the bar.
+ */
+const END_PADDING = spacing.large + (Platform.OS === "ios" ? 72 : 0);
+
+const sheetStyle = {
+  backgroundColor: colors.background,
+  flex: 1,
+  borderTopLeftRadius: 25,
+  borderTopRightRadius: 25,
+};
+
 const Workouts = () => {
+  const { showSnackbar } = useSnackbarContext();
+  const { data: plan, error, refetch } = useWorkoutPlan();
+
   const [dayItemsYPosition, setDayItemsYPosition] = useState<
     Record<number, number>
   >({});
@@ -17,27 +38,57 @@ const Workouts = () => {
     setDayItemsYPosition((prev) => ({ ...prev, [index]: yPosition }));
   }, []);
 
-  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const headerHeight = useHeaderHeight();
+  // moment starts from sunday
+  const [selectedDayIndex, setSelectedDayIndex] = useState(
+    (moment().day() + 6) % 7,
+  );
 
-  const todayIndex = (moment().day() + 6) % 7;
+  const refresh = async () => {
+    const result = await refetch();
 
-  // moment starts from sunday, ours starts from 0
-  const [selectedDayIndex, setSelectedDayIndex] = useState(todayIndex);
-
-  useEffect(() => {
-    if (
-      scrollViewRef.current &&
-      (dayItemsYPosition[selectedDayIndex] ||
-        dayItemsYPosition[selectedDayIndex] === 0)
-    ) {
-      scrollViewRef?.current?.scrollTo({
-        x: 0,
-        y: dayItemsYPosition[selectedDayIndex],
-        animated: true,
-      });
+    if (result.error) {
+      showSnackbar(result.error.message, { variant: "error" });
     }
-  }, [dayItemsYPosition, selectedDayIndex]);
+  };
+
+  const renderContent = () => {
+    if (!plan) {
+      return (
+        <View style={sheetStyle}>
+          <QueryFallback
+            error={error}
+            onRetry={refetch}
+            loader={<WorkoutsSkeleton />}
+          />
+        </View>
+      );
+    }
+
+    const days = plan.userBoughtProgramResponseDTO;
+
+    return (
+      <RefreshableScrollView
+        onRefresh={refresh}
+        scrollToY={dayItemsYPosition[selectedDayIndex]}
+        style={sheetStyle}
+        contentContainerStyle={{
+          backgroundColor: colors.background,
+          paddingTop: spacing.large,
+          paddingBottom: END_PADDING,
+        }}
+      >
+        {days.length === 0 ? (
+          <NoProgram />
+        ) : (
+          <WorkoutList
+            days={days}
+            selectedDayIndex={selectedDayIndex}
+            onDayLayout={onDayLayout}
+          />
+        )}
+      </RefreshableScrollView>
+    );
+  };
 
   return (
     <View
@@ -47,37 +98,12 @@ const Workouts = () => {
       }}
     >
       <FocusAwareStatusBar style="light" animated />
-      <View
-        style={{
-          backgroundColor: colors.secondary,
-          flex: 0.2,
-          paddingTop: headerHeight,
-          justifyContent: "center",
-        }}
-      >
-        <DaySelector
-          selectedDayIndex={selectedDayIndex}
-          changeSelectedDayIndex={setSelectedDayIndex}
-        />
-      </View>
+      <DaySelectorHeader
+        selectedDayIndex={selectedDayIndex}
+        changeSelectedDayIndex={setSelectedDayIndex}
+      />
 
-      <ScrollView
-        // keeps the end of the page above the floating tab bar on iOS
-        contentInsetAdjustmentBehavior="automatic"
-        ref={scrollViewRef}
-        style={{
-          backgroundColor: "#F9F9FA",
-          flex: 0.8,
-          borderTopLeftRadius: 25,
-          borderTopRightRadius: 25,
-        }}
-        contentContainerStyle={{
-          paddingVertical: spacing.large,
-        }}
-        showsVerticalScrollIndicator={false}
-      >
-        <WorkoutList onDayLayout={onDayLayout} />
-      </ScrollView>
+      {renderContent()}
     </View>
   );
 };

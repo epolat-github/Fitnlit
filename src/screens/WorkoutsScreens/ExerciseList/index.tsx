@@ -81,7 +81,9 @@ const ExerciseList = () => {
           {filteredExercises.map((exercise, index) => (
             <ExerciseCard
               key={exercise.id}
-              exercise={exercise}
+              name={exercise.name}
+              description={exercise.description}
+              equipments={exercise.equipments}
               onPress={() => setShowAddWarning(true)}
             />
           ))}

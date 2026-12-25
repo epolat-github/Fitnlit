@@ -1,4 +1,4 @@
-import { ReactNode, useLayoutEffect } from "react";
+import { ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { StyleSheet, View, ViewStyle } from "react-native";
 import {
   GestureDetector,
@@ -37,6 +37,8 @@ interface RefreshableScrollViewProps {
   style?: ViewStyle;
   /** The page goes back to its top when this changes, e.g. the shown day. */
   contentKey?: string | number;
+  /** The page opens at this position and slides when it changes. */
+  scrollToY?: number;
   /** Needs a background, it covers the dumbbell. White by default. */
   contentContainerStyle?: ViewStyle;
 }
@@ -51,6 +53,7 @@ const RefreshableScrollView: React.FC<RefreshableScrollViewProps> = ({
   onRefresh,
   style,
   contentKey,
+  scrollToY,
   contentContainerStyle,
 }) => {
   const haptics = useHaptics();
@@ -71,6 +74,15 @@ const RefreshableScrollView: React.FC<RefreshableScrollViewProps> = ({
     scrollRef.current?.scrollTo({ y: 0, animated: false });
     scrollY.value = 0;
   }, [contentKey, scrollRef, scrollY]);
+
+  const hasOpened = useRef(false);
+
+  useEffect(() => {
+    if (scrollToY === undefined) return;
+
+    scrollRef.current?.scrollTo({ y: scrollToY, animated: hasOpened.current });
+    hasOpened.current = true;
+  }, [scrollRef, scrollToY]);
 
   const refresh = async () => {
     try {
