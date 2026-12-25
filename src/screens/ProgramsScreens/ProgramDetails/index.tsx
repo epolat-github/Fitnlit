@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Button from "../../../components/Button";
 import QueryFallback from "../../../components/QueryFallback";
+import DetailSkeleton from "../../../components/Skeletons/DetailSkeleton";
 import {
   ProgramsStackNavigationRouteProp,
   ProgramsStackNavigationType,
@@ -27,7 +28,13 @@ const ProgramDetails = () => {
   const { data: programDetails, error, refetch } = useProgramDetails(programId);
 
   if (!programDetails) {
-    return <QueryFallback error={error} onRetry={refetch} />;
+    return (
+      <QueryFallback
+        error={error}
+        onRetry={refetch}
+        loader={<DetailSkeleton imageHeight={IMAGE_HEIGHT} />}
+      />
+    );
   }
 
   return (

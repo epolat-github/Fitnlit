@@ -15,6 +15,7 @@ import { LineChart } from "react-native-chart-kit";
 import Button from "../../../components/Button";
 import QueryFallback from "../../../components/QueryFallback";
 import SegmentedControl from "../../../components/SegmentedControl";
+import TrackingsSkeleton from "../../../components/Skeletons/TrackingsSkeleton";
 import EmptyTrackings from "../../../components/Trackings/EmptyTrackings";
 import ValuesSection from "../../../components/Trackings/ValuesSection";
 import { TrackingStackNavigationType } from "../../../navigation/TrackingStackNavigator";
@@ -145,7 +146,11 @@ const Trackings = () => {
     return (
       <>
         <StatusBar style="light" />
-        <QueryFallback error={error} onRetry={refetch} />
+        <QueryFallback
+          error={error}
+          onRetry={refetch}
+          loader={<TrackingsSkeleton />}
+        />
       </>
     );
   }

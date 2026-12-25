@@ -10,6 +10,7 @@ import NumberOverviewSection from "../../../components/Home/NumberOverviewSectio
 import NutritionGoalsSection from "../../../components/NutritionGoalsSection";
 import QueryFallback from "../../../components/QueryFallback";
 import RefreshableScrollView from "../../../components/RefreshableScrollView";
+import HomeSkeleton from "../../../components/Skeletons/HomeSkeleton";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
 import { useAppSelector } from "../../../hooks/useAppSelector";
 import { HomeStackNavigationType } from "../../../navigation/HomeStackNavigator";
@@ -65,6 +66,7 @@ const Home = () => {
             if (!home) refetchHome();
             if (!goals) refetchGoals();
           }}
+          loader={<HomeSkeleton />}
         />
       </>
     );

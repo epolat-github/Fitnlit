@@ -1,10 +1,4 @@
-import {
-  ActivityIndicator,
-  Pressable,
-  PressableProps,
-  TextStyle,
-  ViewStyle,
-} from "react-native";
+import { Pressable, PressableProps, TextStyle, ViewStyle } from "react-native";
 import Animated, {
   Easing,
   FadeInDown,
@@ -18,6 +12,7 @@ import Animated, {
 
 import useIsInitialRender from "../../hooks/useIsInitialRender";
 import { colors, spacing } from "../../theme";
+import SkeletonLoader from "../SkeletonLoader";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -72,6 +67,8 @@ const Button = (props: ButtonProps) => {
       onPressIn={onPressIn}
       onPressOut={onPressOut}
       disabled={disabled || isLoading}
+      accessibilityLabel={text}
+      accessibilityState={{ disabled: disabled || isLoading, busy: isLoading }}
       style={[
         {
           height: 50,
@@ -87,7 +84,14 @@ const Button = (props: ButtonProps) => {
     >
       {isLoading ? (
         <Animated.View entering={FadeInDown} exiting={FadeOutUp}>
-          <ActivityIndicator color="#fff" />
+          <SkeletonLoader
+            style={{
+              width: 90,
+              height: 12,
+              borderRadius: 6,
+              backgroundColor: "#fff",
+            }}
+          />
         </Animated.View>
       ) : (
         <Animated.Text

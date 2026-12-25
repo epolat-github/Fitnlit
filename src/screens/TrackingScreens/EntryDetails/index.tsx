@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import QueryFallback from "../../../components/QueryFallback";
+import EntryDetailsSkeleton from "../../../components/Skeletons/EntryDetailsSkeleton";
 import ValuesSection from "../../../components/Trackings/ValuesSection";
 import {
   TrackingStackNavigationRouteProp,
@@ -84,7 +85,13 @@ const EntryDetails = () => {
   ];
 
   if (!entryDetails) {
-    return <QueryFallback error={error} onRetry={refetch} />;
+    return (
+      <QueryFallback
+        error={error}
+        onRetry={refetch}
+        loader={<EntryDetailsSkeleton />}
+      />
+    );
   }
 
   return (
