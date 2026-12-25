@@ -5,7 +5,7 @@ import useExercisePlayer from "../../../hooks/useExercisePlayer";
 import QueryFallback from "../../QueryFallback";
 import SkeletonLoader from "../../SkeletonLoader";
 
-const VIDEO_HEIGHT = 250;
+export const VIDEO_HEIGHT = 250;
 
 interface ExerciseVideoProps extends ReturnType<typeof useExercisePlayer> {
   /** False when the exercise has no video in the panel. */

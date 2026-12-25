@@ -16,6 +16,8 @@ const useExercisePlayer = (exercise?: WorkoutExercise) => {
       : null,
     (player) => {
       player.loop = true;
+      // the music of the user keeps playing
+      player.audioMixingMode = "mixWithOthers";
       player.play();
     },
   );

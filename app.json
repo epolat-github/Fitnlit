@@ -55,6 +55,20 @@
                 {
                     "faceIDPermission": false
                 }
+            ],
+            [
+                "expo-audio",
+                {
+                    "microphonePermission": false,
+                    "recordAudioAndroid": false,
+                    "enableBackgroundPlayback": false
+                }
+            ],
+            [
+                "expo-notifications",
+                {
+                    "sounds": ["./assets/sounds/rest_over.wav"]
+                }
             ]
         ]
     }
