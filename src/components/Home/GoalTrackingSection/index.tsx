@@ -1,5 +1,6 @@
 import { View } from "react-native";
 
+import { formatGoalValue } from "../../../utils/goals";
 import GoalItem from "../../GoalItem";
 
 interface GoalTrackingSectionProps {
@@ -28,21 +29,21 @@ const GoalTrackingSection: React.FC<GoalTrackingSectionProps> = ({
     >
       <GoalItem
         title="Su"
-        value={`${water} ml`}
+        value={`${formatGoalValue(water)} ml`}
         image={require("../../../../assets/images/shared/water-with-lemon.png")}
         index={0}
         onPress={onWaterPress}
       />
       <GoalItem
         title="Adım"
-        value={step}
+        value={formatGoalValue(step)}
         image={require("../../../../assets/images/shared/step-count.png")}
         index={1}
         onPress={onStepPress}
       />
       <GoalItem
         title="Uyku"
-        value={`${sleep} saat`}
+        value={`${formatGoalValue(sleep)} saat`}
         image={require("../../../../assets/images/shared/bed.png")}
         index={2}
         onPress={onSleepPress}

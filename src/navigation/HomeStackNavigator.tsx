@@ -82,17 +82,17 @@ const HomeStackNavigator = () => {
         <HomeStack.Screen
           name="WaterGoalDetail"
           component={WaterGoalDetail}
-          options={{ ...lightStatusBarOptions, title: "Water Goal" }}
+          options={{ ...lightStatusBarOptions, title: "Su Hedefi" }}
         />
         <HomeStack.Screen
           name="StepGoalDetail"
           component={StepGoalDetail}
-          options={{ ...lightStatusBarOptions, title: "Step Goal" }}
+          options={{ ...lightStatusBarOptions, title: "Adım Hedefi" }}
         />
         <HomeStack.Screen
           name="SleepGoalDetail"
           component={SleepGoalDetail}
-          options={{ ...lightStatusBarOptions, title: "Sleep Goal" }}
+          options={{ ...lightStatusBarOptions, title: "Uyku Hedefi" }}
         />
       </HomeStack.Group>
     </HomeStack.Navigator>

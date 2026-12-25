@@ -1,25 +1,61 @@
 import { useNavigation } from "@react-navigation/native";
-import { Dimensions, ScrollView, Text, View } from "react-native";
+import moment from "moment";
+import { ScrollView, Text, View } from "react-native";
 
 import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
-import GoalItem from "../../../components/GoalItem";
+import GoalProgressCard, {
+  GOAL_CARD_HEIGHT,
+} from "../../../components/Goals/GoalProgressCard";
 import QueryFallback from "../../../components/QueryFallback";
 import SkeletonList from "../../../components/SkeletonList";
-import {
-  GoalsStackNavigationType,
-  GoalsStackParamList,
-} from "../../../navigation/GoalsStackNavigator";
+import { GoalsStackNavigationType } from "../../../navigation/GoalsStackNavigator";
 import { useGoals } from "../../../queries/goals";
 import { spacing } from "../../../theme";
 
 const Goals = () => {
   const navigation = useNavigation<GoalsStackNavigationType<"Goals">>();
 
-  const { data: goals, error, refetch } = useGoals();
+  const { data: goals, dataUpdatedAt, error, refetch } = useGoals();
 
-  const onCardPress = (to: Exclude<keyof GoalsStackParamList, "Goals">) => {
-    navigation.navigate(to);
-  };
+  // the day the values were read on, the week starts on monday
+  const todayIndex = (moment(dataUpdatedAt).day() + 6) % 7;
+
+  const cards = goals
+    ? ([
+        {
+          screen: "WaterGoalDetail",
+          title: "Su Tüketimi",
+          values: goals.water,
+          target: goals.totalWater,
+          unit: "ml",
+          image: require("../../../../assets/images/shared/water-with-lemon.png"),
+        },
+        {
+          screen: "StepGoalDetail",
+          title: "Adım Sayısı",
+          values: goals.step,
+          target: goals.totalStep,
+          unit: "adım",
+          image: require("../../../../assets/images/shared/step-count.png"),
+        },
+        {
+          screen: "SleepGoalDetail",
+          title: "Uyku Takibi",
+          values: goals.sleep,
+          target: goals.totalSleep,
+          unit: "saat",
+          image: require("../../../../assets/images/shared/bed.png"),
+        },
+        {
+          screen: "NutritionGoalDetail",
+          title: "Beslenme Verileri",
+          values: goals.nutrition.tkcal,
+          target: goals.nutrition.totalCal,
+          unit: "kcal",
+          image: require("../../../../assets/images/shared/nutrition.png"),
+        },
+      ] as const)
+    : [];
 
   return (
     <View
@@ -48,7 +84,8 @@ const Goals = () => {
             <SkeletonList
               count={4}
               style={{
-                height: 120,
+                height: GOAL_CARD_HEIGHT,
+                borderRadius: 16,
               }}
               contentContainerStyle={{
                 gap: spacing.medium,
@@ -60,6 +97,8 @@ const Goals = () => {
         />
       ) : (
         <ScrollView
+          // keeps the end of the page above the floating tab bar on iOS
+          contentInsetAdjustmentBehavior="automatic"
           style={{
             flex: 1,
             flexDirection: "column",
@@ -71,46 +110,18 @@ const Goals = () => {
           }}
           showsVerticalScrollIndicator={false}
         >
-          <GoalItem
-            index={0}
-            title="Su Tüketimi"
-            image={require("../../../../assets/images/shared/water-with-lemon.png")}
-            onPress={() => onCardPress("WaterGoalDetail")}
-            titleStyle={{
-              fontSize: 20,
-              fontWeight: "500",
-            }}
-          />
-          <GoalItem
-            index={1}
-            title="Adım Sayısı"
-            image={require("../../../../assets/images/shared/step-count.png")}
-            onPress={() => onCardPress("StepGoalDetail")}
-            titleStyle={{
-              fontSize: 20,
-              fontWeight: "500",
-            }}
-          />
-          <GoalItem
-            index={2}
-            title="Uyku Takibi"
-            image={require("../../../../assets/images/shared/bed.png")}
-            onPress={() => onCardPress("SleepGoalDetail")}
-            titleStyle={{
-              fontSize: 20,
-              fontWeight: "500",
-            }}
-          />
-          <GoalItem
-            index={3}
-            title="Beslenme Verileri"
-            image={require("../../../../assets/images/shared/nutrition.png")}
-            onPress={() => onCardPress("NutritionGoalDetail")}
-            titleStyle={{
-              fontSize: 20,
-              fontWeight: "500",
-            }}
-          />
+          {cards.map((card, index) => (
+            <GoalProgressCard
+              key={card.screen}
+              index={index}
+              title={card.title}
+              value={card.values[todayIndex]}
+              target={card.target}
+              unit={card.unit}
+              image={card.image}
+              onPress={() => navigation.navigate(card.screen)}
+            />
+          ))}
         </ScrollView>
       )}
     </View>

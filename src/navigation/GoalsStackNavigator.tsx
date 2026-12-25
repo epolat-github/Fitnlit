@@ -5,7 +5,7 @@ import {
   NativeStackNavigationProp,
   createNativeStackNavigator,
 } from "@react-navigation/native-stack";
-import { Pressable } from "react-native";
+import { Platform, Pressable } from "react-native";
 
 import { lightStatusBarOptions } from "./statusBarOptions";
 import Goals from "../screens/GoalsScreens/Goals";
@@ -28,6 +28,9 @@ export type GoalsStackNavigationType<T extends keyof GoalsStackParamList> =
 export type GoalsStackNavigationRouteProp<T extends keyof GoalsStackParamList> =
   RouteProp<GoalsStackParamList, T>;
 
+const hasLiquidGlass =
+  Platform.OS === "ios" && parseInt(String(Platform.Version), 10) >= 26;
+
 /** The goal details also open from the home screen, in its own stack. */
 export const goalModalOptions = ({
   navigation,
@@ -37,6 +40,19 @@ export const goalModalOptions = ({
   presentation: "modal",
   headerTransparent: true,
   headerTintColor: "#fff",
+  // The system button on iOS: its glass can be tinted, a custom element would
+  // sit on white glass, where a white icon can hardly be seen.
+  unstable_headerRightItems: () => [
+    {
+      type: "button",
+      label: "Kapat",
+      icon: { type: "sfSymbol", name: "xmark" },
+      variant: hasLiquidGlass ? "prominent" : "plain",
+      tintColor: hasLiquidGlass ? "#7165E3" : "#fff",
+      onPress: navigation.goBack,
+    },
+  ],
+  // Android
   headerRight: () => (
     <Pressable onPress={navigation.goBack}>
       <Feather name="x" color="#fff" size={22} />
@@ -71,7 +87,7 @@ const GoalsStackNavigator = () => {
           component={WaterGoalDetail}
           options={{
             ...lightStatusBarOptions,
-            title: "Water Goal",
+            title: "Su Hedefi",
           }}
         />
         <GoalsStack.Screen
@@ -79,7 +95,7 @@ const GoalsStackNavigator = () => {
           component={StepGoalDetail}
           options={{
             ...lightStatusBarOptions,
-            title: "Step Goal",
+            title: "Adım Hedefi",
           }}
         />
         <GoalsStack.Screen
@@ -87,7 +103,7 @@ const GoalsStackNavigator = () => {
           component={NutritionGoalDetail}
           options={{
             ...lightStatusBarOptions,
-            title: "Nutrition Goal",
+            title: "Beslenme Hedefi",
           }}
         />
         <GoalsStack.Screen
@@ -95,7 +111,7 @@ const GoalsStackNavigator = () => {
           component={SleepGoalDetail}
           options={{
             ...lightStatusBarOptions,
-            title: "Sleep Goal",
+            title: "Uyku Hedefi",
           }}
         />
       </GoalsStack.Group>
