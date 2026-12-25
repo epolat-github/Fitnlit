@@ -53,6 +53,8 @@ interface RequestOptions {
   body?: object;
   /** Pass the access token for endpoints that need a signed-in user. */
   token?: string;
+  /** For answers that take long to load, e.g. a video. */
+  timeoutMs?: number;
 }
 
 /**
@@ -61,10 +63,15 @@ interface RequestOptions {
  */
 const send = async <T>(
   path: string,
-  { method = "GET", body, token }: RequestOptions,
+  {
+    method = "GET",
+    body,
+    token,
+    timeoutMs = REQUEST_TIMEOUT_MS,
+  }: RequestOptions,
 ): Promise<T> => {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   let response: Response;
   let data: any;
