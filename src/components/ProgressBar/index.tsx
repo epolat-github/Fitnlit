@@ -11,6 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { spacing } from "../../theme";
+import { formatGoalValue } from "../../utils/goals";
 
 interface ProgressBarType {
   progressHeight?: number;
@@ -75,10 +76,12 @@ const ProgressBar: React.FC<ProgressBarType> = (props) => {
   return (
     <View style={[{ gap: spacing.small }, containerStyle]}>
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-        <Text style={{ width: 50, color: "gray" }}>{minValue}</Text>
+        <Text style={{ width: 50, color: "gray" }}>
+          {formatGoalValue(minValue)}
+        </Text>
         <Text style={{ fontWeight: "500" }}>{title}</Text>
         <Text style={{ width: 50, textAlign: "right", color: "gray" }}>
-          {maxValue}
+          {formatGoalValue(maxValue)}
         </Text>
       </View>
       <View

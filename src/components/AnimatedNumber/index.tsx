@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "react-native-reanimated";
 
+import { formatGoalValue } from "../../utils/goals";
+
 interface AnimatedNumberProps {
   value: number;
 }
@@ -48,7 +50,7 @@ const AnimatedNumber: React.FC<AnimatedNumberProps> = ({ value }) => {
     return () => cancelAnimationFrame(frame);
   }, [isMotionReduced, value]);
 
-  return <>{shown}</>;
+  return <>{formatGoalValue(shown)}</>;
 };
 
 export default AnimatedNumber;

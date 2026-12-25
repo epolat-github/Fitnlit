@@ -4,6 +4,7 @@ import Animated, {
   FadeInDown,
   FadeOutUp,
   interpolateColor,
+  LayoutAnimationConfig,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
@@ -82,33 +83,37 @@ const Button = (props: ButtonProps) => {
       ]}
       {...rest}
     >
-      {isLoading ? (
-        <Animated.View entering={FadeInDown} exiting={FadeOutUp}>
-          <SkeletonLoader
-            style={{
-              width: 90,
-              height: 12,
-              borderRadius: 6,
-              backgroundColor: "#fff",
-            }}
-          />
-        </Animated.View>
-      ) : (
-        <Animated.Text
-          entering={isInitialRender ? undefined : FadeInDown}
-          exiting={FadeOutUp}
-          style={[
-            {
-              fontSize: 14,
-              fontWeight: "500",
-              color: "#fff",
-            },
-            textStyle,
-          ]}
-        >
-          {text}
-        </Animated.Text>
-      )}
+      {/* The label only animates when it changes. Without this, a button that is
+          removed stays on the screen until its label has faded out. */}
+      <LayoutAnimationConfig skipExiting>
+        {isLoading ? (
+          <Animated.View entering={FadeInDown} exiting={FadeOutUp}>
+            <SkeletonLoader
+              style={{
+                width: 90,
+                height: 12,
+                borderRadius: 6,
+                backgroundColor: "#fff",
+              }}
+            />
+          </Animated.View>
+        ) : (
+          <Animated.Text
+            entering={isInitialRender ? undefined : FadeInDown}
+            exiting={FadeOutUp}
+            style={[
+              {
+                fontSize: 14,
+                fontWeight: "500",
+                color: "#fff",
+              },
+              textStyle,
+            ]}
+          >
+            {text}
+          </Animated.Text>
+        )}
+      </LayoutAnimationConfig>
     </AnimatedPressable>
   );
 };

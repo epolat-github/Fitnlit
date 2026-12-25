@@ -194,6 +194,8 @@ const RefreshableScrollView: React.FC<RefreshableScrollViewProps> = ({
       <GestureDetector gesture={gesture}>
         <Animated.ScrollView
           ref={scrollRef}
+          // keeps the end of the page above the floating tab bar on iOS
+          contentInsetAdjustmentBehavior="automatic"
           onScroll={onScroll}
           scrollEventThrottle={16}
           bounces={false}
