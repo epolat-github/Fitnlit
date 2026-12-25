@@ -6,16 +6,24 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { Keyboard, StyleSheet, Text, View } from "react-native";
 import Animated, {
+  Easing,
+  interpolate,
   useAnimatedStyle,
-  withSpring,
+  useSharedValue,
+  withTiming,
 } from "react-native-reanimated";
 import { FullWindowOverlay } from "react-native-screens";
 
 import { spacing } from "../theme";
+
+// starts fast and settles softly, without a bounce
+const OPENING = { duration: 320, easing: Easing.bezier(0.16, 1, 0.3, 1) };
+const CLOSING = { duration: 220, easing: Easing.bezier(0.4, 0, 1, 1) };
 
 type snackbarContextType = {
   showSnackbar: (textInput: string, options?: SnackbarOptions) => void;
@@ -44,6 +52,8 @@ type SnackbarVariants = "default" | "error" | "success" | "info" | "warning";
 interface SnackbarOptions {
   variant?: SnackbarVariants;
   duration?: number;
+  /** Off when the screen gives its own feedback at the same moment. */
+  hasHaptics?: boolean;
 }
 
 export const SnackbarContextProvider = ({
@@ -53,6 +63,11 @@ export const SnackbarContextProvider = ({
   const [isShown, setIsShown] = useState<boolean>(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [variant, setVariant] = useState<SnackbarVariants>("default");
+
+  // 0 is below the screen, 1 is in its place
+  const progress = useSharedValue(0);
+  const height = useSharedValue(50);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const runHaptics = (variant: SnackbarVariants) => {
     switch (variant) {
@@ -73,7 +88,11 @@ export const SnackbarContextProvider = ({
 
   const showSnackbar = useCallback(
     (textInput: string, options?: SnackbarOptions) => {
-      const { duration = 3000, variant = "default" } = options || {};
+      const {
+        duration = 3000,
+        variant = "default",
+        hasHaptics = true,
+      } = options || {};
 
       // stay visible above an open keyboard
       setKeyboardHeight(Keyboard.metrics()?.height ?? 0);
@@ -81,18 +100,19 @@ export const SnackbarContextProvider = ({
       setIsShown(true);
       setText(textInput);
 
-      runHaptics(variant);
+      if (hasHaptics) runHaptics(variant);
 
-      setTimeout(() => {
+      progress.value = withTiming(1, OPENING);
+
+      // the timer of an earlier message must not close this one
+      clearTimeout(closeTimer.current);
+      // the text and the color stay, they are still visible while it closes
+      closeTimer.current = setTimeout(() => {
         setIsShown(false);
+        progress.value = withTiming(0, CLOSING);
       }, duration);
-
-      setTimeout(() => {
-        setText("");
-        setVariant("default");
-      }, duration + 200);
     },
-    [],
+    [progress],
   );
 
   const icon = useMemo(() => {
@@ -131,18 +151,18 @@ export const SnackbarContextProvider = ({
     }
   }, [variant]);
 
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [
-        {
-          translateY: withSpring(isShown ? -(keyboardHeight || 50) : 60, {
-            damping: 15, // Daha büyük → daha az zıplama
-            stiffness: 120, // Daha küçük → daha yumuşak ve yavaş
-          }),
-        },
-      ],
-    };
-  });
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [
+      {
+        translateY: interpolate(
+          progress.value,
+          [0, 1],
+          [height.value + 10, -(keyboardHeight || 50)],
+        ),
+      },
+    ],
+  }));
 
   return (
     <SnackbarContext.Provider
@@ -152,6 +172,11 @@ export const SnackbarContextProvider = ({
     >
       <FullWindowOverlay>
         <Animated.View
+          onLayout={({ nativeEvent }) => {
+            height.value = nativeEvent.layout.height;
+          }}
+          accessibilityElementsHidden={!isShown}
+          importantForAccessibility={isShown ? "auto" : "no-hide-descendants"}
           style={[
             styles.container,
             {
