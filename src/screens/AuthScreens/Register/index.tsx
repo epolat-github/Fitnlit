@@ -4,12 +4,12 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import * as yup from "yup";
 
 import Acknowledgement from "../../../components/Acknowledgement";
 import AuthHeader from "../../../components/AuthHeader";
 import Button from "../../../components/Button";
+import KeyboardAwareScrollView from "../../../components/KeyboardAwareScrollView";
 import SegmentedControl from "../../../components/SegmentedControl";
 import TextInput, { TextInputRef } from "../../../components/TextInput";
 import { useHaptics } from "../../../hooks/useHaptics";

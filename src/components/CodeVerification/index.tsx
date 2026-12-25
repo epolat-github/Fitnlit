@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CodeField, Cursor } from "react-native-confirmation-code-field";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 import { useSnackbarContext } from "../../context/SnackbarContext";
 import { colors, spacing } from "../../theme";
 import AuthHeader from "../AuthHeader";
 import Button from "../Button";
+import KeyboardAwareScrollView from "../KeyboardAwareScrollView";
 
 const CODE_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;

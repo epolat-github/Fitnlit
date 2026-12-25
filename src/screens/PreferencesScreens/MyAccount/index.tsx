@@ -3,11 +3,11 @@ import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Text, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import * as yup from "yup";
 
 import Avatar from "../../../components/Avatar";
 import Button from "../../../components/Button";
+import KeyboardAwareScrollView from "../../../components/KeyboardAwareScrollView";
 import TextInput from "../../../components/TextInput";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
 import { useAppDispatch } from "../../../hooks/useAppDispatch";

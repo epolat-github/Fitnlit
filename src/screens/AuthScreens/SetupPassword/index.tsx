@@ -1,8 +1,8 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 import AuthHeader from "../../../components/AuthHeader";
+import KeyboardAwareScrollView from "../../../components/KeyboardAwareScrollView";
 import NewPasswordForm from "../../../components/NewPasswordForm";
 import { useAppDispatch } from "../../../hooks/useAppDispatch";
 import {

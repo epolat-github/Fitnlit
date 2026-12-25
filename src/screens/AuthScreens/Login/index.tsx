@@ -5,11 +5,11 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable, Text, TouchableOpacity, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import * as yup from "yup";
 
 import AuthHeader from "../../../components/AuthHeader";
 import Button from "../../../components/Button";
+import KeyboardAwareScrollView from "../../../components/KeyboardAwareScrollView";
 import TextInput, { TextInputRef } from "../../../components/TextInput";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
 import { useAppDispatch } from "../../../hooks/useAppDispatch";

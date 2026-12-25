@@ -4,6 +4,7 @@ import * as SplashScreen from "expo-splash-screen";
 import moment from "moment";
 import "moment/locale/tr";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Provider as ReduxProvider } from "react-redux";
 
@@ -19,17 +20,19 @@ SplashScreen.preventAutoHideAsync();
 export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <BottomSheetModalProvider>
-        <SnackbarContextProvider>
-          <SafeAreaProvider>
-            <ReduxProvider store={store}>
-              <QueryClientProvider client={queryClient}>
-                <MainNavigationContainer />
-              </QueryClientProvider>
-            </ReduxProvider>
-          </SafeAreaProvider>
-        </SnackbarContextProvider>
-      </BottomSheetModalProvider>
+      <KeyboardProvider preload={false}>
+        <BottomSheetModalProvider>
+          <SnackbarContextProvider>
+            <SafeAreaProvider>
+              <ReduxProvider store={store}>
+                <QueryClientProvider client={queryClient}>
+                  <MainNavigationContainer />
+                </QueryClientProvider>
+              </ReduxProvider>
+            </SafeAreaProvider>
+          </SnackbarContextProvider>
+        </BottomSheetModalProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

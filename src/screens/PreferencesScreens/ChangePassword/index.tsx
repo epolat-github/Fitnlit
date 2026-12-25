@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
+import KeyboardAwareScrollView from "../../../components/KeyboardAwareScrollView";
 import NewPasswordForm from "../../../components/NewPasswordForm";
 import TextInput from "../../../components/TextInput";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
