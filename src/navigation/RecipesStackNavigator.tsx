@@ -13,7 +13,7 @@ import Meals from "../screens/MealsScreens/Meals";
 import MealCategories from "../screens/RecipesScreens/MealCategories";
 import MealList from "../screens/RecipesScreens/MealList";
 import { colors } from "../theme";
-import { MealOld } from "../types/meals.type";
+import { MealPreview } from "../types/meals.type";
 
 export type RecipesStackParamList = {
   MealCategories: undefined;
@@ -22,6 +22,8 @@ export type RecipesStackParamList = {
   };
   MealDetailsStack: {
     mealId: number;
+    /** Shown until the meal has been loaded. */
+    preview?: MealPreview;
   };
 };
 
@@ -76,7 +78,7 @@ const RecipesStackNavigator = () => {
         component={MealDetails}
         options={{
           ...lightStatusBarOptions,
-          title: "Meal Details",
+          title: "Yemek Detayı",
           headerBlurEffect: "light",
           headerTransparent: Platform.OS !== "android",
           headerShown: false,

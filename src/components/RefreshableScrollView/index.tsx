@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useLayoutEffect } from "react";
 import { StyleSheet, View, ViewStyle } from "react-native";
 import {
   GestureDetector,
@@ -34,6 +34,10 @@ const MIN_REFRESH_DURATION = 2 * LIFT_DURATION;
 interface RefreshableScrollViewProps {
   children: ReactNode;
   onRefresh: () => Promise<unknown>;
+  style?: ViewStyle;
+  /** The page goes back to its top when this changes, e.g. the shown day. */
+  contentKey?: string | number;
+  /** Needs a background, it covers the dumbbell. White by default. */
   contentContainerStyle?: ViewStyle;
 }
 
@@ -45,6 +49,8 @@ interface RefreshableScrollViewProps {
 const RefreshableScrollView: React.FC<RefreshableScrollViewProps> = ({
   children,
   onRefresh,
+  style,
+  contentKey,
   contentContainerStyle,
 }) => {
   const haptics = useHaptics();
@@ -60,6 +66,11 @@ const RefreshableScrollView: React.FC<RefreshableScrollViewProps> = ({
   const progress = useDerivedValue(() =>
     isRefreshing.value ? 1 : Math.min(pull.value / REFRESH_DISTANCE, 1),
   );
+
+  useLayoutEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    scrollY.value = 0;
+  }, [contentKey, scrollRef, scrollY]);
 
   const refresh = async () => {
     try {
@@ -170,7 +181,7 @@ const RefreshableScrollView: React.FC<RefreshableScrollViewProps> = ({
   }));
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, style]}>
       <Animated.View
         style={[styles.loader, loaderStyle]}
         pointerEvents="none"
@@ -187,6 +198,7 @@ const RefreshableScrollView: React.FC<RefreshableScrollViewProps> = ({
           scrollEventThrottle={16}
           bounces={false}
           overScrollMode="never"
+          showsVerticalScrollIndicator={false}
         >
           <Animated.View
             style={[styles.content, contentContainerStyle, contentStyle]}

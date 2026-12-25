@@ -1,23 +1,23 @@
-import Entypo from "@expo/vector-icons/Entypo";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { RouteProp } from "@react-navigation/native";
 import {
   NativeStackNavigationProp,
   createNativeStackNavigator,
 } from "@react-navigation/native-stack";
-import { Platform, Pressable } from "react-native";
+import { Platform } from "react-native";
 
 import RecipesStackNavigator from "./RecipesStackNavigator";
 import { lightStatusBarOptions } from "./statusBarOptions";
 import MealDetails from "../screens/MealsScreens/MealDetails";
 import Meals from "../screens/MealsScreens/Meals";
-import { MealOld } from "../types/meals.type";
+import { MealPreview } from "../types/meals.type";
 
 export type MealsStackParamList = {
   Meals: undefined;
   MealList: undefined;
   MealDetails: {
     mealId: number;
+    /** Shown until the meal has been loaded. */
+    preview?: MealPreview;
   };
   RecipesStackNavigator: undefined;
 };
@@ -49,11 +49,8 @@ const MealsStackNavigator = () => {
           title: "Beslenme",
           headerTransparent: true,
           headerTintColor: "#fff",
-          headerRight: () => (
-            <Pressable>
-              <Entypo name="list" size={24} color="#fff" />
-            </Pressable>
-          ),
+          // iOS 26 puts a glass circle behind header buttons, ours has its own
+          headerRightBackgroundVisible: false,
         }}
       />
       <MealsStack.Screen
@@ -70,7 +67,7 @@ const MealsStackNavigator = () => {
         options={{
           ...lightStatusBarOptions,
           presentation: "modal",
-          title: "Meal Details",
+          title: "Yemek Detayı",
           headerBackButtonDisplayMode: "minimal",
           headerBlurEffect: "light",
           headerTransparent: Platform.OS !== "android",
