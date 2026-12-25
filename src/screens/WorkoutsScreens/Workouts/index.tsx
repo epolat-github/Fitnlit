@@ -62,6 +62,8 @@ const Workouts = () => {
       </View>
 
       <ScrollView
+        // keeps the end of the page above the floating tab bar on iOS
+        contentInsetAdjustmentBehavior="automatic"
         ref={scrollViewRef}
         style={{
           backgroundColor: "#F9F9FA",

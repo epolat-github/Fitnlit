@@ -8,6 +8,7 @@ import { ScrollView, Text, View } from "react-native";
 import Button from "../../../components/Button";
 import ExerciseCard from "../../../components/ExerciseCard";
 import EquipmentItem from "../../../components/Workouts/EquipmentItem";
+import useHiddenBottomEdge from "../../../hooks/useHiddenBottomEdge";
 import { EQUIPMENT_LIST } from "../../../mockupData";
 import {
   WorkoutsStackNavigationRouteProp,
@@ -22,6 +23,8 @@ const WorkoutDayDetails = () => {
   const {
     params: { dayName, dayDetails },
   } = useRoute<WorkoutsStackNavigationRouteProp<"WorkoutDayDetails">>();
+
+  useHiddenBottomEdge();
 
   useEffect(() => {
     navigation.setOptions({
