@@ -1,6 +1,6 @@
 import Slider from "@react-native-community/slider";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -76,6 +76,11 @@ const MeasurementHistory = () => {
   const tapeContentStyle = useAnimatedStyle(() =>
     getSlideStyle(isTapeStill.value ? 0 : place.value),
   );
+  // the slider stays when both measurements have the same entries
+  const isSliderStill = useSharedValue(false);
+  const sliderContentStyle = useAnimatedStyle(() =>
+    getSlideStyle(isSliderStill.value ? 0 : place.value),
+  );
   // empty shows the latest entry, also after a new one is added
   const [pickedIndex, setPickedIndex] = useState<number>();
   const [sliderVersion, setSliderVersion] = useState(0);
@@ -110,6 +115,12 @@ const MeasurementHistory = () => {
   const index = Math.min(pickedIndex ?? lastIndex, lastIndex);
   const value = history[index];
 
+  /** Of the picked entry, or of the last one when the entries are not the same. */
+  const getPickedValue = (values: number[]) =>
+    values.length === history.length
+      ? values[index]
+      : values[values.length - 1];
+
   // What the pressed tab has no use for leaves together with the old number.
   // Without this it would only leave after the number has been replaced.
   const selectedCount = useMemo(
@@ -117,11 +128,11 @@ const MeasurementHistory = () => {
     [selected, trackings],
   );
 
-  const weight = isWeight ? value : weights[weights.length - 1];
+  const weight = isWeight ? value : getPickedValue(weights);
   const tapeValue =
     measurement === tapeMeasurement && value !== undefined
       ? value
-      : tapeHistory[tapeHistory.length - 1];
+      : getPickedValue(tapeHistory);
 
   const {
     bend,
@@ -144,14 +155,25 @@ const MeasurementHistory = () => {
   );
   const readings = morph ?? firstReadings;
 
+  // drawing what cannot be seen yet would hold back the opening of the page
+  const [isHiddenDrawn, setIsHiddenDrawn] = useState(false);
+
+  useEffect(
+    () =>
+      navigation.addListener("transitionEnd", ({ data }) => {
+        if (!data.closing) startTransition(() => setIsHiddenDrawn(true));
+      }),
+    [navigation],
+  );
+
   /** The tape becomes the scale or the other way, if both can be seen. */
   const changeInstrument = (key: MeasurementKey) => {
     const isToScale = key === "WEIGHT";
     const nextHistory = getMeasurementHistory(trackings?.graphData ?? [], key);
-    const latest = nextHistory.at(-1);
+    const nextValue = getPickedValue(nextHistory);
 
     // without a value the instrument only fades out
-    if (latest === undefined) return;
+    if (nextValue === undefined) return;
 
     if (value === undefined) {
       switchTo(isToScale);
@@ -161,7 +183,7 @@ const MeasurementHistory = () => {
     if (isToScale) {
       startMorph({
         tape: getTapeReading(tapeHistory, tapeValue),
-        scale: getScaleReading(nextHistory, latest),
+        scale: getScaleReading(nextHistory, nextValue),
         isToScale,
       });
       return;
@@ -172,7 +194,7 @@ const MeasurementHistory = () => {
     // drawn behind the scale until it is needed
     setTapeMeasurement(key);
     startMorph({
-      tape: getTapeReading(nextHistory, latest),
+      tape: getTapeReading(nextHistory, nextValue),
       scale: getScaleReading(weights, weight),
       isToScale,
     });
@@ -183,14 +205,23 @@ const MeasurementHistory = () => {
 
     const isAfter =
       MEASUREMENT_KEYS.indexOf(key) > MEASUREMENT_KEYS.indexOf(selected);
+    const hasSameEntries =
+      getMeasurementHistory(trackings?.graphData ?? [], key).length ===
+      history.length;
 
     haptics.runNavigateHaptic();
     setSelected(key);
+    // it can be pressed before the page has opened
+    setIsHiddenDrawn(true);
+    isSliderStill.value = hasSameEntries;
     isTapeStill.value = key === "WEIGHT" || selected === "WEIGHT";
     // drawing it must not hold back the animations that start now
     requestAnimationFrame(() => changeInstrument(key));
     slide(isAfter ? 1 : -1, () => {
       setMeasurement(key);
+
+      if (hasSameEntries) return;
+
       setPickedIndex(undefined);
       if (pickedIndex !== undefined) setSliderVersion((used) => used + 1);
     });
@@ -244,11 +275,11 @@ const MeasurementHistory = () => {
         )}
       </Animated.View>
 
-      {/* all of them are always there, drawing one while it is needed would
-          stutter */}
+      {/* all of them are there once the page has opened, drawing one while it is
+          needed would stutter */}
       <View style={styles.instrument}>
         <Fade isVisible={value !== undefined && selectedCount > 0}>
-          {weights.length > 0 && (
+          {weights.length > 0 && (isWeight || isHiddenDrawn) && (
             <Animated.View
               style={[StyleSheet.absoluteFill, scaleStyle]}
               accessibilityElementsHidden={!isWeight}
@@ -259,7 +290,7 @@ const MeasurementHistory = () => {
               <DialMeasure history={weights} value={weight} unit="kg" />
             </Animated.View>
           )}
-          {tapeHistory.length > 0 && (
+          {tapeHistory.length > 0 && (!isWeight || isHiddenDrawn) && (
             <Animated.View
               style={[StyleSheet.absoluteFill, tapeStyle]}
               accessibilityElementsHidden={isWeight}
@@ -276,7 +307,7 @@ const MeasurementHistory = () => {
               />
             </Animated.View>
           )}
-          {readings && (
+          {readings && isHiddenDrawn && (
             <Animated.View
               style={[StyleSheet.absoluteFill, morphStyle]}
               accessibilityElementsHidden
@@ -296,11 +327,11 @@ const MeasurementHistory = () => {
         <Fade isVisible={lastIndex > 0 && selectedCount > 1}>
           <View style={styles.sliderHeader}>
             <Text style={styles.sliderTitle}>Geçmişe kaydır</Text>
-            <Animated.Text style={[styles.sliderCount, contentStyle]}>
+            <Animated.Text style={[styles.sliderCount, sliderContentStyle]}>
               Kayıt {index + 1} / {history.length}
             </Animated.Text>
           </View>
-          <Animated.View style={contentStyle}>
+          <Animated.View style={sliderContentStyle}>
             <Slider
               // a used slider ignores a new value, so it is replaced while it
               // cannot be seen
