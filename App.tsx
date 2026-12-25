@@ -1,4 +1,3 @@
-import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClientProvider } from "@tanstack/react-query";
 import * as SplashScreen from "expo-splash-screen";
 import moment from "moment";
@@ -21,17 +20,15 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardProvider preload={false}>
-        <BottomSheetModalProvider>
-          <SnackbarContextProvider>
-            <SafeAreaProvider>
-              <ReduxProvider store={store}>
-                <QueryClientProvider client={queryClient}>
-                  <MainNavigationContainer />
-                </QueryClientProvider>
-              </ReduxProvider>
-            </SafeAreaProvider>
-          </SnackbarContextProvider>
-        </BottomSheetModalProvider>
+        <SnackbarContextProvider>
+          <SafeAreaProvider>
+            <ReduxProvider store={store}>
+              <QueryClientProvider client={queryClient}>
+                <MainNavigationContainer />
+              </QueryClientProvider>
+            </ReduxProvider>
+          </SafeAreaProvider>
+        </SnackbarContextProvider>
       </KeyboardProvider>
     </GestureHandlerRootView>
   );
