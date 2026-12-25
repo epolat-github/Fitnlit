@@ -1,17 +1,17 @@
-import AntDesign from "@expo/vector-icons/AntDesign";
-import Feather from "@expo/vector-icons/Feather";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import {
-  BottomTabNavigationProp,
-  createBottomTabNavigator,
-} from "@react-navigation/bottom-tabs";
+  createNativeBottomTabNavigator,
+  NativeBottomTabIcon,
+  NativeBottomTabNavigationProp,
+} from "@react-navigation/bottom-tabs/unstable";
+import { getFocusedRouteNameFromRoute } from "@react-navigation/native";
+import { ImageSourcePropType } from "react-native";
 
 import GoalsStackNavigator from "./GoalsStackNavigator";
 import HomeStackNavigator from "./HomeStackNavigator";
 import MealsStackNavigator from "./MealsStackNavigator";
 import TrackingStackNavigator from "./TrackingStackNavigator";
 import WorkoutsStackNavigator from "./WorkoutsStackNavigator";
+import { colors } from "../theme";
 
 export type TabNavigatorParamList = {
   HomeStack: undefined;
@@ -22,16 +22,34 @@ export type TabNavigatorParamList = {
 };
 
 export type TabNavigatorNavigationType<T extends keyof TabNavigatorParamList> =
-  BottomTabNavigationProp<TabNavigatorParamList, T>;
+  NativeBottomTabNavigationProp<TabNavigatorParamList, T>;
 
-const Tab = createBottomTabNavigator<TabNavigatorParamList>();
+/**
+ * Outlined, and filled on the selected tab. The bar only takes images; they are
+ * drawn from the files in assets/images/tabs/svg.
+ */
+const getIcon =
+  (outlined: ImageSourcePropType, filled: ImageSourcePropType) =>
+  ({ focused }: { focused: boolean }): NativeBottomTabIcon => ({
+    type: "image",
+    source: focused ? filled : outlined,
+  });
+
+// The tab bar of the system: on iOS 26 it is a glass that floats over the page.
+const Tab = createNativeBottomTabNavigator<TabNavigatorParamList>();
 
 const TabNavigator = () => {
   return (
     <Tab.Navigator
       initialRouteName="HomeStack"
       screenOptions={{
-        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        // Android only, 24 by default
+        tabBarIconSize: 20,
+        tabBarMinimizeBehavior: "none",
+        // Otherwise every tab is mounted at the start: all of them load their
+        // data, and a hidden one decides the color of the status bar.
+        lazy: true,
       }}
     >
       <Tab.Screen
@@ -39,37 +57,37 @@ const TabNavigator = () => {
         component={HomeStackNavigator}
         options={{
           title: "Ana Ekran",
-          tabBarIcon: ({ focused, color, size }) => {
-            return <AntDesign name="home" size={size} color={color} />;
-          },
+          tabBarIcon: getIcon(
+            require("../../assets/images/tabs/home.png"),
+            require("../../assets/images/tabs/home-active.png"),
+          ),
         }}
       />
       <Tab.Screen
         name="WorkoutsStack"
         component={WorkoutsStackNavigator}
-        options={{
+        options={({ route }) => ({
           title: "Antrenman",
-          tabBarIcon: ({ focused, color, size }) => {
-            return (
-              <MaterialIcons name="fitness-center" size={size} color={color} />
-            );
-          },
-        }}
+          // the bar only shrinks while scrolling through the workouts of a day
+          tabBarMinimizeBehavior:
+            getFocusedRouteNameFromRoute(route) === "WorkoutDayDetails"
+              ? "onScrollDown"
+              : "none",
+          tabBarIcon: getIcon(
+            require("../../assets/images/tabs/workouts.png"),
+            require("../../assets/images/tabs/workouts-active.png"),
+          ),
+        })}
       />
       <Tab.Screen
         name="MealsStack"
         component={MealsStackNavigator}
         options={{
           title: "Beslenme",
-          tabBarIcon: ({ focused, color, size }) => {
-            return (
-              <MaterialCommunityIcons
-                name="food-variant"
-                size={size}
-                color={color}
-              />
-            );
-          },
+          tabBarIcon: getIcon(
+            require("../../assets/images/tabs/meals.png"),
+            require("../../assets/images/tabs/meals-active.png"),
+          ),
         }}
       />
       <Tab.Screen
@@ -77,9 +95,10 @@ const TabNavigator = () => {
         component={TrackingStackNavigator}
         options={{
           title: "Ölçüler",
-          tabBarIcon: ({ focused, color, size }) => {
-            return <AntDesign name="bar-chart" size={size} color={color} />;
-          },
+          tabBarIcon: getIcon(
+            require("../../assets/images/tabs/trackings.png"),
+            require("../../assets/images/tabs/trackings-active.png"),
+          ),
         }}
       />
       <Tab.Screen
@@ -87,9 +106,10 @@ const TabNavigator = () => {
         component={GoalsStackNavigator}
         options={{
           title: "Hedefler",
-          tabBarIcon: ({ focused, color, size }) => {
-            return <Feather name="target" size={size} color={color} />;
-          },
+          tabBarIcon: getIcon(
+            require("../../assets/images/tabs/goals.png"),
+            require("../../assets/images/tabs/goals-active.png"),
+          ),
         }}
       />
     </Tab.Navigator>
