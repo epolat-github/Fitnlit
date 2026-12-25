@@ -7,6 +7,7 @@ import { Platform } from "react-native";
 
 import RecipesStackNavigator from "./RecipesStackNavigator";
 import { lightStatusBarOptions } from "./statusBarOptions";
+import RecipesButton from "../components/RecipesButton";
 import MealDetails from "../screens/MealsScreens/MealDetails";
 import Meals from "../screens/MealsScreens/Meals";
 import { MealPreview } from "../types/meals.type";
@@ -44,14 +45,19 @@ const MealsStackNavigator = () => {
       <MealsStack.Screen
         name="Meals"
         component={Meals}
-        options={{
+        options={({ navigation }) => ({
           ...lightStatusBarOptions,
           title: "Beslenme",
           headerTransparent: true,
           headerTintColor: "#fff",
           // iOS 26 puts a glass circle behind header buttons, ours has its own
           headerRightBackgroundVisible: false,
-        }}
+          headerRight: () => (
+            <RecipesButton
+              onPress={() => navigation.navigate("RecipesStackNavigator")}
+            />
+          ),
+        })}
       />
       <MealsStack.Screen
         name="RecipesStackNavigator"

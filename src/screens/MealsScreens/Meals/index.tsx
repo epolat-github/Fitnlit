@@ -1,15 +1,14 @@
-import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation } from "@react-navigation/native";
 import moment from "moment";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, Text, View } from "react-native";
 
-import DaySelector from "../../../components/DaySelector";
+import DaySelectorHeader from "../../../components/DaySelectorHeader";
 import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
 import MealItem from "../../../components/Meals/MealItem";
+import NoProgram from "../../../components/Meals/NoProgram";
 import NutritionGoalsSection from "../../../components/NutritionGoalsSection";
 import QueryFallback from "../../../components/QueryFallback";
-import RecipesButton from "../../../components/RecipesButton";
 import RefreshableScrollView from "../../../components/RefreshableScrollView";
 import MealsSkeleton from "../../../components/Skeletons/MealsSkeleton";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
@@ -25,20 +24,18 @@ const BACKGROUND_COLOR = "#F9F9FA";
 
 const sheetStyle = {
   backgroundColor: BACKGROUND_COLOR,
-  flex: 0.8,
+  flex: 1,
   borderTopLeftRadius: 25,
   borderTopRightRadius: 25,
 };
 
-const getEmptyMessage = (hasProgram: boolean, day?: MealPlanDay) => {
-  if (!hasProgram) return "Aktif programınız yok";
+const getEmptyMessage = (day?: MealPlanDay) => {
   if (day && day.programDay === null) return "Programınız henüz başlamamıştı";
 
   return "Bu gün için planlanmış öğün yok";
 };
 
 const Meals = () => {
-  const headerHeight = useHeaderHeight();
   const navigation = useNavigation<MealsStackNavigationType<"Meals">>();
   const { showSnackbar } = useSnackbarContext();
 
@@ -51,16 +48,6 @@ const Meals = () => {
   const [selectedDayIndex, setSelectedDayIndex] = useState(
     (moment().day() + 6) % 7,
   );
-
-  useEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <RecipesButton
-          onPress={() => navigation.navigate("RecipesStackNavigator")}
-        />
-      ),
-    });
-  }, [navigation]);
 
   const refresh = async () => {
     const results = await Promise.all([refetchPlan(), refetchGoals()]);
@@ -170,7 +157,9 @@ const Meals = () => {
         </View>
 
         <View style={{ gap: spacing.large, paddingHorizontal: spacing.medium }}>
-          {meals.length === 0 && (
+          {days.length === 0 && <NoProgram />}
+
+          {days.length > 0 && meals.length === 0 && (
             <Text
               style={{
                 color: "gray",
@@ -178,7 +167,7 @@ const Meals = () => {
                 paddingVertical: spacing.large,
               }}
             >
-              {getEmptyMessage(days.length > 0, day)}
+              {getEmptyMessage(day)}
             </Text>
           )}
 
@@ -222,19 +211,10 @@ const Meals = () => {
       }}
     >
       <FocusAwareStatusBar style="light" animated />
-      <View
-        style={{
-          backgroundColor: colors.secondary,
-          flex: 0.2,
-          paddingTop: headerHeight,
-          justifyContent: "center",
-        }}
-      >
-        <DaySelector
-          selectedDayIndex={selectedDayIndex}
-          changeSelectedDayIndex={setSelectedDayIndex}
-        />
-      </View>
+      <DaySelectorHeader
+        selectedDayIndex={selectedDayIndex}
+        changeSelectedDayIndex={setSelectedDayIndex}
+      />
 
       {renderContent()}
     </View>
