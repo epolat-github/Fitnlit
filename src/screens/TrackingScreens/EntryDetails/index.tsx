@@ -1,49 +1,29 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { Image } from "expo-image";
-import moment from "moment";
 import { useEffect } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import QueryFallback from "../../../components/QueryFallback";
 import EntryDetailsSkeleton from "../../../components/Skeletons/EntryDetailsSkeleton";
-import ValuesSection from "../../../components/Trackings/ValuesSection";
+import EntryPhotos from "../../../components/Trackings/EntryPhotos";
+import EntryValues from "../../../components/Trackings/EntryValues";
 import {
   TrackingStackNavigationRouteProp,
   TrackingStackNavigationType,
 } from "../../../navigation/TrackingStackNavigator";
-import { useEntryDetails } from "../../../queries/trackings";
+import { useEntryDetails, useTrackings } from "../../../queries/trackings";
 import { spacing } from "../../../theme";
 import { MEASUREMENT_TYPES } from "../../../types/trackings.type";
-import { toFirstLetterCapital } from "../../../utils/text";
-import { formatEntryDate } from "../../../utils/tracking";
+import {
+  formatEntryDate,
+  MEASUREMENT_KEYS,
+  parseMeasurement,
+} from "../../../utils/tracking";
 
-const ENTRY_DETAIL = {
-  id: "052864e8-ac5a-4c28-8c51-76c42e62cdcc",
-  date: "08/01/2024",
-  weight: "85 kg",
-  chest: "0 cm",
-  waist: "0 cm",
-  hips: "0 cm",
-  arm: "0 cm",
-  thigh: "0 cm",
-
-  images: [
-    {
-      name: "front",
-      image:
-        "https://c8.alamy.com/comp/RHD4AD/young-girl-in-gym-sporty-lifestyle-concept-standing-in-half-squat-pose-looking-forward-breathing-concentrated-RHD4AD.jpg",
-    },
-    {
-      name: "side",
-      image: undefined,
-    },
-    {
-      name: "back",
-      image:
-        "https://as1.ftcdn.net/v2/jpg/01/25/56/88/1000_F_125568811_X9twocjzcYG6poFpI4lrkRI3AqeW2w9Q.jpg",
-    },
-  ],
-};
+const PHOTOS = [
+  { type: MEASUREMENT_TYPES.FRONT, label: "Önden" },
+  { type: MEASUREMENT_TYPES.SIDE, label: "Yandan" },
+  { type: MEASUREMENT_TYPES.BACK, label: "Arkadan" },
+];
 
 const EntryDetails = () => {
   const navigation =
@@ -53,36 +33,13 @@ const EntryDetails = () => {
   const { entryDate } = route.params;
 
   const { data: entryDetails, error, refetch } = useEntryDetails(entryDate);
+  const { data: trackings } = useTrackings();
 
   useEffect(() => {
     navigation.setOptions({
       title: formatEntryDate(entryDate),
     });
   }, [entryDate, navigation]);
-
-  const entryDetailImages = [
-    {
-      name: "Önden Poz",
-      base64:
-        entryDetails?.trackingMetaResponseDTOs.find(
-          (item) => item.type === MEASUREMENT_TYPES.FRONT,
-        )?.value || "",
-    },
-    {
-      name: "Yandan Poz",
-      base64:
-        entryDetails?.trackingMetaResponseDTOs.find(
-          (item) => item.type === MEASUREMENT_TYPES.SIDE,
-        )?.value || "",
-    },
-    {
-      name: "Arkadan Poz",
-      base64:
-        entryDetails?.trackingMetaResponseDTOs.find(
-          (item) => item.type === MEASUREMENT_TYPES.BACK,
-        )?.value || "",
-    },
-  ];
 
   if (!entryDetails) {
     return (
@@ -94,71 +51,72 @@ const EntryDetails = () => {
     );
   }
 
+  const getValue = (type: MEASUREMENT_TYPES) =>
+    entryDetails.trackingMetaResponseDTOs.find((item) => item.type === type)
+      ?.value;
+
+  const values = Object.fromEntries(
+    MEASUREMENT_KEYS.flatMap((key) => {
+      const value = parseMeasurement(getValue(MEASUREMENT_TYPES[key]));
+
+      // nobody measures 0, it only means there is no value
+      return value ? [[key, value]] : [];
+    }),
+  );
+
+  const photos = PHOTOS.flatMap(({ type, label }) => {
+    const base64 = getValue(type);
+
+    return base64 ? [{ label, base64 }] : [];
+  });
+
+  // The newest entry comes first. A day can have more than one, and its
+  // details only have the last value.
+  const previousEntry = trackings?.allEntries.find(
+    ({ date }) => date < entryDate,
+  );
+  const previousValue = parseMeasurement(previousEntry?.weight);
+
   return (
-    <View
-      style={{
-        gap: spacing.large,
-      }}
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.content}
     >
-      <ScrollView
-        horizontal
-        contentContainerStyle={{
-          paddingVertical: spacing.medium,
-        }}
-        showsHorizontalScrollIndicator={false}
-        pagingEnabled
-        decelerationRate="fast"
-        snapToAlignment="center"
-        snapToInterval={300}
-      >
-        {entryDetailImages.map((image, index) => (
-          <View
-            key={`image-${index}`}
-            style={{
-              justifyContent: "center",
-              gap: spacing.small,
-              width: 300,
-              height: 400,
-              paddingHorizontal: spacing.medium,
-            }}
-          >
-            {!image.base64 && (
-              <View
-                style={{
-                  flex: 1,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  backgroundColor: "#E5E4E2",
-                  borderRadius: spacing.medium,
-                }}
-              >
-                <Text>Fotoğraf eklenmemiş</Text>
-              </View>
-            )}
+      <View style={styles.values}>
+        <EntryValues
+          values={values}
+          previousWeight={
+            previousEntry && previousValue
+              ? { value: previousValue, date: previousEntry.date }
+              : undefined
+          }
+        />
+      </View>
 
-            {!!image.base64 && (
-              <Image
-                source={{
-                  uri: `data:image/jpeg;base64,${image.base64}`,
-                }}
-                contentFit="cover"
-                style={{
-                  flex: 1,
-                  borderRadius: spacing.medium,
-                }}
-              />
-            )}
-
-            <Text style={{ textAlign: "center", color: "gray" }}>
-              {toFirstLetterCapital(image.name)}
-            </Text>
-          </View>
-        ))}
-      </ScrollView>
-
-      <ValuesSection values={entryDetails.trackingMetaResponseDTOs} />
-    </View>
+      <View style={styles.photos}>
+        <Text style={styles.title}>İlerleme fotoğrafları</Text>
+        <EntryPhotos photos={photos} />
+      </View>
+    </ScrollView>
   );
 };
+
+const styles = StyleSheet.create({
+  content: {
+    gap: spacing.large,
+    paddingVertical: spacing.medium,
+  },
+  values: {
+    paddingHorizontal: spacing.medium,
+  },
+  photos: {
+    gap: spacing.medium,
+  },
+  title: {
+    paddingHorizontal: spacing.medium,
+    fontSize: 18,
+    fontWeight: "600",
+  },
+});
 
 export default EntryDetails;
