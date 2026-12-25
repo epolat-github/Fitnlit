@@ -14,17 +14,24 @@ import Animated, {
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
+import EnjoyPanel from "../../../components/Meals/EnjoyPanel";
 import NutritionGoalsSection from "../../../components/NutritionGoalsSection";
 import QueryFallback from "../../../components/QueryFallback";
+import SkeletonLoader from "../../../components/SkeletonLoader";
+import DetailSkeleton from "../../../components/Skeletons/DetailSkeleton";
+import MealRecipeSkeleton from "../../../components/Skeletons/MealRecipeSkeleton";
+import NutritionGoalsSkeleton from "../../../components/Skeletons/NutritionGoalsSkeleton";
 import {
   RecipesStackNavigationRouteProp,
   RecipesStackNavigationType,
 } from "../../../navigation/RecipesStackNavigator";
+import { useGoals } from "../../../queries/goals";
 import { useMeal } from "../../../queries/meals";
 import { colors, spacing } from "../../../theme";
 import { NutritionGoalData } from "../../../types/nutrition.type";
@@ -34,6 +41,8 @@ const AnimatedImage = Animated.createAnimatedComponent(Image);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const IMAGE_HEIGHT = Dimensions.get("window").height * 0.4;
+/** How far the sheet covers the photo. */
+const SHEET_OVERLAP = 30;
 
 const MealDetails = () => {
   const route = useRoute<RecipesStackNavigationRouteProp<"MealDetailsStack">>();
@@ -42,19 +51,36 @@ const MealDetails = () => {
 
   const isModal = route.name !== "MealDetailsStack";
 
-  const { mealId } = route.params;
+  const { mealId, preview } = route.params;
 
   const { width } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
 
   const translateY = useSharedValue(0);
+  const pageHeight = useSharedValue(0);
+  // where the last panel starts, known once the recipe is there
+  const enjoyPanelY = useSharedValue<number | null>(null);
+
+  // true once most of the last panel is on the screen
+  const isEndReached = useDerivedValue(
+    () =>
+      pageHeight.value > 0 &&
+      enjoyPanelY.value !== null &&
+      translateY.value + pageHeight.value >=
+        IMAGE_HEIGHT - SHEET_OVERLAP + enjoyPanelY.value + 180,
+  );
 
   // const [servingCount, setServingCount] = useState(1);
   // const [isBottomSheetVisible, setIsBottomSheetVisible] = useState(false);
   // const [selectedDaysToAddMeal, setSelectedDaysToAddMeal] = useState<number[]>(
   //   [],
   // );
-  const { data: meal, error, refetch } = useMeal(mealId);
+  const {
+    data: meal,
+    error: mealError,
+    refetch: refetchMeal,
+  } = useMeal(mealId);
+  const { data: goals, error: goalsError, refetch: refetchGoals } = useGoals();
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -119,50 +145,91 @@ const MealDetails = () => {
   //   });
   // };
 
-  if (!meal) {
-    return <QueryFallback error={error} onRetry={refetch} />;
+  const closeButton = (
+    <AnimatedPressable
+      onPress={onClose}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={isModal ? "Kapat" : "Geri"}
+      style={[
+        {
+          position: "absolute",
+          top: 10,
+          left: 10,
+          zIndex: 9,
+          backgroundColor: "#fff",
+          borderRadius: 18,
+          width: 36,
+          height: 36,
+          justifyContent: "center",
+          alignItems: "center",
+        },
+        closeButtonStyle,
+      ]}
+    >
+      <AntDesign name={isModal ? "close" : "left"} size={22} color="#000" />
+    </AnimatedPressable>
+  );
+
+  const retry = () => {
+    if (!meal) refetchMeal();
+    if (!goals) refetchGoals();
+  };
+
+  // the list that opened this screen may know these already
+  const shownMeal = meal ?? preview;
+  const mealNutrition = meal ?? preview?.nutrition;
+
+  if (!shownMeal) {
+    return (
+      <View style={{ flex: 1 }}>
+        <FocusAwareStatusBar style="light" />
+        {closeButton}
+        <QueryFallback
+          error={mealError}
+          onRetry={retry}
+          loader={
+            <DetailSkeleton imageHeight={IMAGE_HEIGHT}>
+              <NutritionGoalsSkeleton />
+            </DetailSkeleton>
+          }
+        />
+      </View>
+    );
   }
 
-  const nutritionGoalData: NutritionGoalData = generateNutritionGoalData({
-    calorieGoal: 3000,
-    currentCalorie: meal.totalKcal,
-    carbGoal: 300,
-    currentCarb: meal.carbohydrate,
-    fatGoal: 250,
-    currentFat: meal.fat,
-    proteinGoal: 150,
-    currentProtein: meal.protein,
-    fibreGoal: 400,
-    currentFibre: meal.fibre,
-  });
+  // One text for now. Every line of it is a step, usually there is only one.
+  const recipeSteps = (meal?.recepie ?? "")
+    .split(/\r?\n/)
+    .map((step) => step.trim())
+    .filter(Boolean);
+  const hasSteps = recipeSteps.length > 1;
+
+  // how much of the daily goals this meal covers
+  const nutritionGoalData: NutritionGoalData | undefined =
+    goals &&
+    mealNutrition &&
+    generateNutritionGoalData({
+      calorieGoal: goals.nutrition.totalCal,
+      currentCalorie: mealNutrition.totalKcal,
+      carbGoal: goals.nutrition.totalCarbonhydrate,
+      currentCarb: mealNutrition.carbohydrate,
+      fatGoal: goals.nutrition.totalFat,
+      currentFat: mealNutrition.fat,
+      proteinGoal: goals.nutrition.totalProtein,
+      currentProtein: mealNutrition.protein,
+      fibreGoal: goals.nutrition.totalFibre,
+      currentFibre: mealNutrition.fibre,
+    });
 
   return (
     <BottomSheetModalProvider>
       <View>
         <FocusAwareStatusBar style="light" />
-        <AnimatedPressable
-          onPress={onClose}
-          style={[
-            {
-              position: "absolute",
-              top: 10,
-              left: 10,
-              zIndex: 9,
-              backgroundColor: "#fff",
-              borderRadius: 18,
-              width: 36,
-              height: 36,
-              justifyContent: "center",
-              alignItems: "center",
-            },
-            closeButtonStyle,
-          ]}
-        >
-          <AntDesign name={isModal ? "close" : "left"} size={22} color="#000" />
-        </AnimatedPressable>
+        {closeButton}
         <AnimatedImage
           source={{
-            uri: meal.fileBase64,
+            uri: shownMeal.fileBase64,
           }}
           style={[
             {
@@ -178,8 +245,11 @@ const MealDetails = () => {
         <Animated.ScrollView
           scrollEventThrottle={16}
           onScroll={scrollHandler}
+          onLayout={({ nativeEvent }) => {
+            pageHeight.value = nativeEvent.layout.height;
+          }}
           contentContainerStyle={{
-            paddingTop: IMAGE_HEIGHT - 30,
+            paddingTop: IMAGE_HEIGHT - SHEET_OVERLAP,
           }}
           showsVerticalScrollIndicator={false}
           bounces={false}
@@ -211,12 +281,27 @@ const MealDetails = () => {
               }}
             >
               <Text style={{ fontSize: 24, fontWeight: "bold" }}>
-                {meal.name}
+                {shownMeal.name}
               </Text>
-              <Text>{`${meal.totalKcal} Calories`}</Text>
+              {mealNutrition ? (
+                <Text>{`${mealNutrition.totalKcal} kcal`}</Text>
+              ) : (
+                <SkeletonLoader
+                  style={{ width: 60, height: 17, borderRadius: spacing.tiny }}
+                />
+              )}
             </View>
 
-            <NutritionGoalsSection data={nutritionGoalData} />
+            {nutritionGoalData ? (
+              <NutritionGoalsSection data={nutritionGoalData} />
+            ) : (
+              <QueryFallback
+                // without the meal, the button below asks for both again
+                error={meal ? goalsError : null}
+                onRetry={retry}
+                loader={<NutritionGoalsSkeleton />}
+              />
+            )}
 
             {/* {showAddButton && (
               <Button
@@ -283,145 +368,172 @@ const MealDetails = () => {
               style={{ backgroundColor: "lightgray", width: "100%", height: 1 }}
             />
 
-            {/* INGREDIENTS */}
-            <View
-              style={{
-                gap: spacing.large,
-              }}
-            >
-              <View
-                style={{
-                  gap: spacing.small,
-                }}
-              >
-                <Text
+            {!meal && (
+              <QueryFallback
+                error={mealError}
+                onRetry={retry}
+                loader={<MealRecipeSkeleton />}
+              />
+            )}
+
+            {meal && (
+              <>
+                {/* INGREDIENTS */}
+                <View
                   style={{
-                    fontSize: 22,
-                    fontWeight: "500",
+                    gap: spacing.large,
                   }}
                 >
-                  Ingredients
-                </Text>
-
-                <Text
-                  style={{
-                    color: "gray",
-                  }}
-                >
-                  {meal.mealIngredientRequestDTO.length} ingredients needed
-                </Text>
-              </View>
-              <View
-                style={{
-                  gap: spacing.large,
-                  backgroundColor: "#fff",
-                  shadowColor: "#000",
-                  shadowOffset: {
-                    width: 0,
-                    height: 1,
-                  },
-                  shadowOpacity: 0.22,
-                  shadowRadius: 2.22,
-
-                  elevation: 3,
-
-                  borderRadius: 10,
-
-                  paddingHorizontal: spacing.large,
-                  paddingVertical: spacing.medium,
-                }}
-              >
-                {meal.mealIngredientRequestDTO.map((ingredient, index) => (
                   <View
-                    key={`ingredient-${index}`}
                     style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
+                      gap: spacing.small,
                     }}
                   >
-                    <Text style={{ fontWeight: "500" }}>{ingredient.name}</Text>
                     <Text
                       style={{
-                        color: colors.secondary,
+                        fontSize: 22,
+                        fontWeight: "500",
                       }}
                     >
-                      {ingredient.gr}gr
+                      Malzemeler
+                    </Text>
+
+                    <Text
+                      style={{
+                        color: "gray",
+                      }}
+                    >
+                      {meal.mealIngredientRequestDTO.length} malzeme gerekiyor
                     </Text>
                   </View>
-                ))}
-              </View>
-            </View>
-
-            {/* RECIPE */}
-            <View
-              style={{
-                gap: spacing.large,
-              }}
-            >
-              <View
-                style={{
-                  gap: spacing.small,
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 22,
-                    fontWeight: "500",
-                  }}
-                >
-                  Recipe
-                </Text>
-
-                <Text
-                  style={{
-                    color: "gray",
-                  }}
-                >
-                  Hazırlaması sadece 1 adımdan oluşuyor
-                </Text>
-              </View>
-
-              <View
-                style={{
-                  gap: spacing.large,
-                  backgroundColor: "#fff",
-                  shadowColor: "#000",
-                  shadowOffset: {
-                    width: 0,
-                    height: 1,
-                  },
-                  shadowOpacity: 0.22,
-                  shadowRadius: 2.22,
-
-                  elevation: 3,
-
-                  borderRadius: 10,
-
-                  paddingHorizontal: spacing.large,
-                  paddingVertical: spacing.medium,
-                }}
-              >
-                {[meal.recepie].map((recipeStep, index) => (
                   <View
-                    key={`recipe-step-${index}`}
                     style={{
-                      flexDirection: "row",
+                      gap: spacing.large,
+                      backgroundColor: "#fff",
+                      shadowColor: "#000",
+                      shadowOffset: {
+                        width: 0,
+                        height: 1,
+                      },
+                      shadowOpacity: 0.22,
+                      shadowRadius: 2.22,
+
+                      elevation: 3,
+
+                      borderRadius: 10,
+
+                      paddingHorizontal: spacing.large,
+                      paddingVertical: spacing.medium,
+                    }}
+                  >
+                    {meal.mealIngredientRequestDTO.map((ingredient, index) => (
+                      <View
+                        key={`ingredient-${index}`}
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                        }}
+                      >
+                        <Text style={{ fontWeight: "500" }}>
+                          {ingredient.name}
+                        </Text>
+                        <Text
+                          style={{
+                            color: colors.secondary,
+                          }}
+                        >
+                          {ingredient.gr}gr
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+
+                {/* RECIPE */}
+                {recipeSteps.length > 0 && (
+                  <View
+                    style={{
                       gap: spacing.large,
                     }}
                   >
-                    <Text>{index + 1}</Text>
-                    <Text
+                    <View
                       style={{
-                        flexShrink: 1,
+                        gap: spacing.small,
                       }}
                     >
-                      {recipeStep}
-                    </Text>
+                      <Text
+                        style={{
+                          fontSize: 22,
+                          fontWeight: "500",
+                        }}
+                      >
+                        Tarif
+                      </Text>
+
+                      <Text style={{ color: "gray" }}>
+                        Hazırlaması sadece {recipeSteps.length} adımdan oluşuyor
+                      </Text>
+                      {/* TODO: remove with the change it describes. Never shown to users. */}
+                      {__DEV__ && (
+                        <Text style={{ color: "#C2410C", fontSize: 12 }}>
+                          Not: tarif array olduktan sonra buradaki sayıyı
+                          dinamik yap
+                        </Text>
+                      )}
+                    </View>
+
+                    <View
+                      style={{
+                        gap: spacing.large,
+                        backgroundColor: "#fff",
+                        shadowColor: "#000",
+                        shadowOffset: {
+                          width: 0,
+                          height: 1,
+                        },
+                        shadowOpacity: 0.22,
+                        shadowRadius: 2.22,
+
+                        elevation: 3,
+
+                        borderRadius: 10,
+
+                        paddingHorizontal: spacing.large,
+                        paddingVertical: spacing.medium,
+                      }}
+                    >
+                      {recipeSteps.map((recipeStep, index) => (
+                        <View
+                          key={`recipe-step-${index}`}
+                          style={{
+                            flexDirection: "row",
+                            gap: spacing.large,
+                          }}
+                        >
+                          {hasSteps && <Text>{index + 1}</Text>}
+                          <Text
+                            style={{
+                              flexShrink: 1,
+                            }}
+                          >
+                            {recipeStep}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
                   </View>
-                ))}
-              </View>
-            </View>
+                )}
+
+                <View
+                  onLayout={({ nativeEvent }) => {
+                    enjoyPanelY.value = nativeEvent.layout.y;
+                  }}
+                >
+                  <EnjoyPanel isReached={isEndReached} />
+                </View>
+              </>
+            )}
           </View>
         </Animated.ScrollView>
 

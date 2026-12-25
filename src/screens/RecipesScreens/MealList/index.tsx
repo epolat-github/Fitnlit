@@ -11,6 +11,7 @@ import {
 } from "../../../navigation/RecipesStackNavigator";
 import { useMealsByCategory } from "../../../queries/meals";
 import { spacing } from "../../../theme";
+import { MealListItem } from "../../../types/meals.type";
 
 const MealList = () => {
   const route = useRoute<RecipesStackNavigationRouteProp<"MealList">>();
@@ -21,9 +22,10 @@ const MealList = () => {
   const { data: mealList, error, refetch } = useMealsByCategory(categoryId);
 
   const navigateToMealDetails = useCallback(
-    (mealId: number) => {
+    ({ id, name, image }: MealListItem) => {
       navigation.navigate("MealDetailsStack", {
-        mealId,
+        mealId: id,
+        preview: { name, fileBase64: image },
       });
     },
     [navigation],
@@ -46,7 +48,7 @@ const MealList = () => {
         <ListItemWithImage
           image={item.image}
           title={item.name}
-          onPress={() => navigateToMealDetails(item.id)}
+          onPress={() => navigateToMealDetails(item)}
         />
       )}
       keyExtractor={(item) => `meal-list-item-${item.id}`}
