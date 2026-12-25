@@ -19,6 +19,7 @@ import { colors, spacing } from "../../../theme";
 import {
   formatRest,
   getDoneCount,
+  getWorkText,
   isExerciseDone,
 } from "../../../utils/workouts";
 
@@ -111,12 +112,12 @@ const WorkoutDayDetails = () => {
           <View key={`exercise-${index}`}>
             <ExerciseCard
               onPress={() =>
-                navigation.navigate("ExerciseDetails", { exercise })
+                navigation.navigate("ExerciseDetails", { dayName, date, index })
               }
               order={index + 1}
               name={exercise.exersiceName}
               description={exercise.description}
-              note={exercise.note}
+              note={getWorkText(exercise)}
               equipments={exercise.exersiceEquipments}
               isDone={isExerciseDone(day, index)}
             />

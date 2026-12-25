@@ -11,7 +11,6 @@ import ExerciseList from "../screens/WorkoutsScreens/ExerciseList";
 import WorkoutDayDetails from "../screens/WorkoutsScreens/WorkoutDayDetails";
 import WorkoutHelper from "../screens/WorkoutsScreens/WorkoutHelper";
 import Workouts from "../screens/WorkoutsScreens/Workouts";
-import { WorkoutExercise } from "../types/workouts.type";
 
 export type WorkoutsStackParamList = {
   Workouts: undefined;
@@ -20,7 +19,11 @@ export type WorkoutsStackParamList = {
     date: string;
   };
   ExerciseDetails: {
-    exercise: WorkoutExercise;
+    dayName: string;
+    /** YYYY-MM-DD, a day of this week. */
+    date: string;
+    /** Its place in the day, starting from 0. */
+    index: number;
   };
   WorkoutDayDetails: {
     dayName: string;
@@ -68,9 +71,12 @@ const WorkoutsStackNavigator = () => {
         name="ExerciseDetails"
         component={ExerciseDetails}
         options={{
-          title: "Egzersiz Detayları",
-          headerBlurEffect: "light",
-          headerTransparent: Platform.OS !== "android",
+          ...lightStatusBarOptions,
+          // only the back button, over the video
+          title: "",
+          headerTransparent: true,
+          // iOS chooses it for the glass of the button
+          headerTintColor: Platform.OS === "android" ? "#fff" : undefined,
         }}
       />
       <WorkoutsStack.Screen

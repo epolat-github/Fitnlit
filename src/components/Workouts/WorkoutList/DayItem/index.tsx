@@ -21,11 +21,9 @@ const ExerciseItem: React.FC<ExerciseItemType> = ({
   onPress,
 }) => (
   <ScalePressable onPress={onPress} hitSlop={EXERCISE_GAP / 2}>
-    <View style={[styles.exercise, isDone && styles.exerciseDone]}>
+    <View style={styles.exercise}>
       {isDone && <Feather name="check" size={14} color={colors.primary} />}
-      <Text style={[styles.exerciseName, isDone && styles.exerciseNameDone]}>
-        {name}
-      </Text>
+      <Text style={styles.exerciseName}>{name}</Text>
     </View>
   </ScalePressable>
 );
@@ -118,7 +116,11 @@ const DayItem: React.FC<DayItemType> = (props) => {
                 name={exercise.exersiceName}
                 isDone={isExerciseDone(day, exerciseIndex)}
                 onPress={() =>
-                  navigation.navigate("ExerciseDetails", { exercise })
+                  navigation.navigate("ExerciseDetails", {
+                    dayName: name,
+                    date: day.date,
+                    index: exerciseIndex,
+                  })
                 }
               />
             ))}
@@ -146,7 +148,7 @@ const styles = StyleSheet.create({
     borderColor: "#fff",
   },
   cardSelected: {
-    borderColor: colors.secondary,
+    borderColor: "#D6CEFC",
   },
   header: {
     flexDirection: "row",
@@ -206,14 +208,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#F3F2F7",
     borderRadius: 10,
   },
-  exerciseDone: {
-    backgroundColor: colors.tint,
-  },
   exerciseName: {
     fontSize: 14,
     color: colors.text,
-  },
-  exerciseNameDone: {
-    color: colors.primary,
   },
 });

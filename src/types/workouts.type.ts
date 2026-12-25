@@ -10,7 +10,15 @@ export interface WorkoutExercise {
   description: string | null;
   /** The name of its video. */
   fileName: string | null;
-  /** Sets and repeats, as written in the panel. */
+  setCount?: number | null;
+  /** In one set: "12", "8-12" for a range or "12-10-8" when each set differs. */
+  reps?: string | null;
+  /** Of one set, for an exercise that is held instead of repeated. */
+  durationSeconds?: number | null;
+  /**
+   * Free text next to the numbers above, or instead of them: "5 dakika sabit
+   * tempo".
+   */
   note: string | null;
   /** In seconds, after the exercise. */
   rest: number;
