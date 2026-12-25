@@ -12,7 +12,7 @@ const Line: React.FC<{ width: number | `${number}%`; height?: number }> = ({
 const MealRecipeSkeleton = () => (
   <View style={{ gap: spacing.large }}>
     {[3, 2].map((rowCount, section) => (
-      <View key={`section-${section}`} style={{ gap: spacing.large }}>
+      <View key={`section-${section}`} style={{ gap: 16 }}>
         <View style={{ gap: spacing.small }}>
           <Line width={130} height={26} />
           <Line width={150} />
@@ -20,9 +20,9 @@ const MealRecipeSkeleton = () => (
 
         <View
           style={{
-            gap: spacing.large,
-            paddingHorizontal: spacing.large,
-            paddingVertical: spacing.medium,
+            gap: 22,
+            paddingHorizontal: 16,
+            paddingVertical: 20,
             borderRadius: 10,
             borderWidth: 1,
             borderColor: "#EEF1F4",

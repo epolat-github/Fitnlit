@@ -3,9 +3,9 @@ import {
   NativeStackNavigationProp,
   createNativeStackNavigator,
 } from "@react-navigation/native-stack";
-import { Platform } from "react-native";
 
 import RecipesStackNavigator from "./RecipesStackNavigator";
+import { getPhotoHeaderOptions } from "./photoHeaderOptions";
 import { lightStatusBarOptions } from "./statusBarOptions";
 import RecipesButton from "../components/RecipesButton";
 import MealDetails from "../screens/MealsScreens/MealDetails";
@@ -70,15 +70,10 @@ const MealsStackNavigator = () => {
       <MealsStack.Screen
         name="MealDetails"
         component={MealDetails}
-        options={{
-          ...lightStatusBarOptions,
+        options={({ navigation }) => ({
+          ...getPhotoHeaderOptions({ onClose: navigation.goBack }),
           presentation: "modal",
-          title: "Yemek Detayı",
-          headerBackButtonDisplayMode: "minimal",
-          headerBlurEffect: "light",
-          headerTransparent: Platform.OS !== "android",
-          headerShown: false,
-        }}
+        })}
       />
     </MealsStack.Navigator>
   );

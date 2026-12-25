@@ -7,7 +7,7 @@ import {
 } from "@react-navigation/native-stack";
 import { Platform, Pressable } from "react-native";
 
-import { lightStatusBarOptions } from "./statusBarOptions";
+import { getPhotoHeaderOptions } from "./photoHeaderOptions";
 import MealDetails from "../screens/MealsScreens/MealDetails";
 import Meals from "../screens/MealsScreens/Meals";
 import MealCategories from "../screens/RecipesScreens/MealCategories";
@@ -76,13 +76,12 @@ const RecipesStackNavigator = () => {
       <RecipesStack.Screen
         name="MealDetailsStack"
         component={MealDetails}
-        options={{
-          ...lightStatusBarOptions,
-          title: "Yemek Detayı",
-          headerBlurEffect: "light",
-          headerTransparent: Platform.OS !== "android",
-          headerShown: false,
-        }}
+        options={({ navigation }) =>
+          getPhotoHeaderOptions({
+            onClose: () => navigation.getParent()?.goBack(),
+            onBack: navigation.goBack,
+          })
+        }
       />
     </RecipesStack.Navigator>
   );
