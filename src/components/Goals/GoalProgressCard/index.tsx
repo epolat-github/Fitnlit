@@ -1,5 +1,4 @@
 import { Image, ImageProps } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -81,11 +80,14 @@ const GoalProgressCard: React.FC<GoalProgressCardProps> = ({
           style={StyleSheet.absoluteFill}
         />
         {/* darker on the left, where the text is */}
-        <LinearGradient
-          colors={["rgba(20, 14, 50, 0.82)", "rgba(20, 14, 50, 0.35)"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={StyleSheet.absoluteFill}
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              experimental_backgroundImage:
+                "linear-gradient(to right, rgba(20, 14, 50, 0.82), rgba(20, 14, 50, 0.35))",
+            },
+          ]}
         />
 
         <View style={styles.header}>

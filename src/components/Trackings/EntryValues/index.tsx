@@ -1,4 +1,3 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors, spacing } from "../../../theme";
@@ -32,11 +31,13 @@ const EntryValues: React.FC<EntryValuesProps> = ({
     <View style={styles.container}>
       {weight !== undefined && (
         <View style={styles.weightCard}>
-          <LinearGradient
-            colors={["#7C4DFF", colors.primary]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                experimental_backgroundImage: `linear-gradient(105deg, #7C4DFF, ${colors.primary})`,
+              },
+            ]}
           />
           <View>
             <Text style={styles.weightLabel}>Kilo</Text>

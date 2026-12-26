@@ -1,6 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import useProfile from "../../hooks/useProfile";
@@ -55,11 +54,15 @@ const Avatar: React.FC<AvatarProps> = (props) => {
             style={{ width, height: width }}
           />
         ) : (
-          <LinearGradient
-            colors={["#aa80ff", "#7733ff"]}
-            start={{ x: 0.3, y: 0.3 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.fallback, { width, height: width }]}
+          <View
+            style={[
+              styles.fallback,
+              { width, height: width },
+              {
+                experimental_backgroundImage:
+                  "linear-gradient(135deg, #aa80ff 30%, #7733ff)",
+              },
+            ]}
           >
             {initials ? (
               <Text
@@ -75,7 +78,7 @@ const Avatar: React.FC<AvatarProps> = (props) => {
                 color="#fff"
               />
             )}
-          </LinearGradient>
+          </View>
         )}
         {mode === "picker" && (
           <View style={styles.pickerContainer}>

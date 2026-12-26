@@ -1,5 +1,4 @@
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { useMemo } from "react";
 import { View, useWindowDimensions } from "react-native";
 import Animated, {
@@ -10,7 +9,6 @@ import Animated, {
 } from "react-native-reanimated";
 
 const AnimatedImage = Animated.createAnimatedComponent(Image);
-const AnimatedLinearGradient = Animated.createAnimatedComponent(LinearGradient);
 
 interface CarouselPageType {
   header: string;
@@ -129,15 +127,16 @@ const CarouselPage: React.FC<CarouselPageType> = (props) => {
         source={image}
         contentFit="cover"
       />
-      <AnimatedLinearGradient
+      <View
         style={{
           position: "absolute",
           left: 0,
           right: 0,
           top: 0,
           bottom: 0,
+          experimental_backgroundImage:
+            "linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.3))",
         }}
-        colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.3)"]}
       />
 
       {/* bottom section */}

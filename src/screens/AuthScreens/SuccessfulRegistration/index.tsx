@@ -1,6 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { Text, View } from "react-native";
@@ -140,8 +139,7 @@ const SuccessfulRegistration = () => {
       }}
     >
       <StatusBar style="light" />
-      <LinearGradient
-        colors={["#9A85DA", "#5500FF"]}
+      <View
         style={{
           position: "absolute",
           left: 0,
@@ -149,6 +147,7 @@ const SuccessfulRegistration = () => {
           top: 0,
           bottom: 0,
           zIndex: -2,
+          experimental_backgroundImage: "linear-gradient(#9A85DA, #5500FF)",
         }}
       />
 

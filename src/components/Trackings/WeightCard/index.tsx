@@ -1,5 +1,4 @@
 import Feather from "@expo/vector-icons/Feather";
-import { LinearGradient } from "expo-linear-gradient";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -59,11 +58,13 @@ const WeightCard: React.FC<WeightCardProps> = ({
       onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
       style={styles.card}
     >
-      <LinearGradient
-        colors={["#7C4DFF", colors.primary]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            experimental_backgroundImage: `linear-gradient(117deg, #7C4DFF, ${colors.primary})`,
+          },
+        ]}
       />
 
       <View style={styles.header}>

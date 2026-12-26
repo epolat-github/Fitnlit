@@ -1,4 +1,3 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { Text, View } from "react-native";
 
 import { colors, spacing } from "../../../theme";
@@ -29,22 +28,15 @@ const ActiveProgramCard: React.FC<ActiveProgramCardProps> = ({
         overflow: "hidden",
       }}
     >
-      <LinearGradient
-        colors={["#aa80ff", "#7733ff"]}
+      <View
         style={{
           position: "absolute",
           left: 0,
           right: 0,
           top: 0,
           bottom: 0,
-        }}
-        start={{
-          x: 0.3,
-          y: 0.3,
-        }}
-        end={{
-          x: 1,
-          y: 1,
+          experimental_backgroundImage:
+            "linear-gradient(101deg, #aa80ff 30%, #7733ff)",
         }}
       />
 
