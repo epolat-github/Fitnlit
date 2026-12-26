@@ -1,9 +1,3 @@
-export interface ProgramCategory {
-  id: number;
-  name: string;
-  image: string;
-}
-
 export interface WorkoutExercise {
   exersiceId: number;
   exersiceName: string;

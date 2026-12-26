@@ -1,6 +1,5 @@
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRoute } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { useEffect, useState } from "react";
 import { Dimensions, Text, View, useWindowDimensions } from "react-native";
 import Animated, {
   Extrapolation,
@@ -20,10 +19,8 @@ import SkeletonLoader from "../../../components/SkeletonLoader";
 import DetailSkeleton from "../../../components/Skeletons/DetailSkeleton";
 import MealRecipeSkeleton from "../../../components/Skeletons/MealRecipeSkeleton";
 import NutritionGoalsSkeleton from "../../../components/Skeletons/NutritionGoalsSkeleton";
-import {
-  RecipesStackNavigationRouteProp,
-  RecipesStackNavigationType,
-} from "../../../navigation/RecipesStackNavigator";
+import usePhotoUnderHeader from "../../../hooks/usePhotoUnderHeader";
+import { RecipesStackNavigationRouteProp } from "../../../navigation/RecipesStackNavigator";
 import { useGoals } from "../../../queries/goals";
 import { useMeal } from "../../../queries/meals";
 import { colors, spacing } from "../../../theme";
@@ -38,9 +35,6 @@ const SHEET_OVERLAP = 30;
 
 const MealDetails = () => {
   const route = useRoute<RecipesStackNavigationRouteProp<"MealDetailsStack">>();
-
-  const navigation =
-    useNavigation<RecipesStackNavigationType<"MealDetailsStack">>();
 
   const { mealId, preview } = route.params;
 
@@ -98,23 +92,7 @@ const MealDetails = () => {
   const shownMeal = meal ?? preview;
   const mealNutrition = meal ?? preview?.nutrition;
 
-  // react-native-screens looks for a list that is the first element of the
-  // screen. While the screen opens it must not find this one: it would make
-  // room for the header, and the photo belongs under it.
-  const [isOpened, setIsOpened] = useState(false);
-  useEffect(
-    () => navigation.addListener("transitionEnd", () => setIsOpened(true)),
-    [navigation],
-  );
-
-  // After that it has to: iOS 26 fades the page out under the header, and the
-  // photo behind it would show through.
-  const isPageShown = !!shownMeal;
-  useEffect(() => {
-    if (isOpened && isPageShown) {
-      navigation.setOptions({ scrollEdgeEffects: { top: "hidden" } });
-    }
-  }, [isOpened, isPageShown, navigation]);
+  const isOpened = usePhotoUnderHeader(!!shownMeal);
 
   if (!shownMeal) {
     return (

@@ -2,7 +2,9 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { useCallback } from "react";
 import { FlatList } from "react-native";
 
-import ListItemWithImage from "../../../components/ListItemWithImage";
+import ProgramCard, {
+  PROGRAM_CARD_HEIGHT,
+} from "../../../components/Programs/ProgramCard";
 import QueryFallback from "../../../components/QueryFallback";
 import SkeletonList from "../../../components/SkeletonList";
 import {
@@ -29,9 +31,10 @@ const ProgramList = () => {
     (programId: number) => {
       navigation.navigate("ProgramDetails", {
         programId,
+        categoryId,
       });
     },
-    [navigation],
+    [navigation, categoryId],
   );
 
   if (!programList) {
@@ -39,7 +42,16 @@ const ProgramList = () => {
       <QueryFallback
         error={error}
         onRetry={refetch}
-        loader={<SkeletonList count={4} />}
+        loader={
+          <SkeletonList
+            count={4}
+            style={{ height: PROGRAM_CARD_HEIGHT, borderRadius: 16 }}
+            contentContainerStyle={{
+              padding: spacing.medium,
+              gap: spacing.medium,
+            }}
+          />
+        }
       />
     );
   }
@@ -48,18 +60,17 @@ const ProgramList = () => {
     <FlatList
       data={programList}
       renderItem={({ item }) => (
-        <ListItemWithImage
-          image={item.image}
-          title={item.name}
+        <ProgramCard
+          program={item}
           onPress={() => navigateToProgramDetails(item.id)}
         />
       )}
       keyExtractor={(item) => `program-list-item-${item.id}`}
-      initialNumToRender={3}
+      initialNumToRender={4}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{
-        paddingHorizontal: spacing.medium,
-        gap: spacing.large,
+        padding: spacing.medium,
+        gap: spacing.medium,
       }}
     />
   );

@@ -1,7 +1,7 @@
 import { ApiError } from "../types/general.type";
+import { ProgramCategory } from "../types/programs.type";
 import {
   CompleteWorkoutRequest,
-  ProgramCategory,
   WorkoutPlanResponse,
 } from "../types/workouts.type";
 import { decodeAccessToken } from "../utils/auth";
