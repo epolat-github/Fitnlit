@@ -47,8 +47,8 @@ const TabNavigator = () => {
         // Android only, 24 by default
         tabBarIconSize: 20,
         tabBarMinimizeBehavior: "none",
-        // Otherwise every tab is mounted at the start: all of them load their
-        // data, and a hidden one decides the color of the status bar.
+        // Not all at the start: Home builds the others with usePreloadTabs as
+        // soon as it is shown.
         lazy: true,
       }}
     >

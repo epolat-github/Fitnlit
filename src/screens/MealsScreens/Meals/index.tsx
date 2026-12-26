@@ -12,6 +12,7 @@ import QueryFallback from "../../../components/QueryFallback";
 import RefreshableScrollView from "../../../components/RefreshableScrollView";
 import MealsSkeleton from "../../../components/Skeletons/MealsSkeleton";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
+import useHasVisitedTab from "../../../hooks/useHasVisitedTab";
 import { MealsStackNavigationType } from "../../../navigation/MealsStackNavigator";
 import { useGoals } from "../../../queries/goals";
 import { useHome } from "../../../queries/home";
@@ -40,7 +41,14 @@ const Meals = () => {
   const navigation = useNavigation<MealsStackNavigationType<"Meals">>();
   const { showSnackbar } = useSnackbarContext();
 
-  const { data: plan, error: planError, refetch: refetchPlan } = useMealPlan();
+  const {
+    data: plan,
+    error: planError,
+    refetch: refetchPlan,
+  } = useMealPlan({
+    // too large to load for a tab that may not be opened
+    isEnabled: useHasVisitedTab(),
+  });
   const { data: goals, error: goalsError, refetch: refetchGoals } = useGoals();
   const { data: home } = useHome();
   const { mutateAsync: completeMeal, isPending } = useCompleteMeal();

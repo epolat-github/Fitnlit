@@ -13,6 +13,7 @@ import RefreshableScrollView from "../../../components/RefreshableScrollView";
 import HomeSkeleton from "../../../components/Skeletons/HomeSkeleton";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
 import { useAppSelector } from "../../../hooks/useAppSelector";
+import usePreloadTabs from "../../../hooks/usePreloadTabs";
 import { HomeStackNavigationType } from "../../../navigation/HomeStackNavigator";
 import { useBoughtPrograms } from "../../../queries/boughtPrograms";
 import { useGoals } from "../../../queries/goals";
@@ -64,6 +65,8 @@ const Home = () => {
 
     navigation.navigate("ProgramSelector");
   };
+
+  usePreloadTabs(!!home && !!goals);
 
   const refresh = async () => {
     const results = await Promise.all([refetchHome(), refetchGoals()]);

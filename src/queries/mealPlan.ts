@@ -18,13 +18,14 @@ export const MEAL_PLAN_KEY = "mealPlan";
  * Kept as long as the catalog: the answer holds the photo of every meal of the
  * week and takes several megabytes.
  */
-export const useMealPlan = () => {
+export const useMealPlan = ({ isEnabled }: { isEnabled: boolean }) => {
   const { token, userId } = useSessionUser();
 
   return useQuery({
     ...CATALOG_CACHE,
     queryKey: [MEAL_PLAN_KEY, userId],
     queryFn: token ? () => getMealPlan(token) : skipToken,
+    enabled: isEnabled,
   });
 };
 
