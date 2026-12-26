@@ -1,6 +1,6 @@
 import { useNavigation } from "@react-navigation/native";
 import moment from "moment";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 
 import FocusAwareStatusBar from "../../../components/FocusAwareStatusBar";
@@ -14,6 +14,7 @@ import HomeSkeleton from "../../../components/Skeletons/HomeSkeleton";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
 import { useAppSelector } from "../../../hooks/useAppSelector";
 import { HomeStackNavigationType } from "../../../navigation/HomeStackNavigator";
+import { useBoughtPrograms } from "../../../queries/boughtPrograms";
 import { useGoals } from "../../../queries/goals";
 import { useHome } from "../../../queries/home";
 import { selectProfile } from "../../../slices/authSlice";
@@ -45,7 +46,22 @@ const Home = () => {
     navigation.setOptions({ title: `Merhaba, ${firstName}!` });
   }, [navigation, user]);
 
-  const navigateToProgramSelector = () => {
+  // Loaded before the sheet is opened: it is as high as its content and would
+  // otherwise grow while it is still rising.
+  const { data: programs, refetch: loadPrograms } = useBoughtPrograms();
+  const [isOpeningPrograms, setIsOpeningPrograms] = useState(false);
+
+  const navigateToProgramSelector = async () => {
+    if (!programs) {
+      setIsOpeningPrograms(true);
+      // never fails, the sheet itself shows the error
+      await loadPrograms({ cancelRefetch: false });
+      setIsOpeningPrograms(false);
+
+      // the user went to another screen in the meantime
+      if (!navigation.isFocused()) return;
+    }
+
     navigation.navigate("ProgramSelector");
   };
 
@@ -111,7 +127,8 @@ const Home = () => {
       />
       <ActiveProgramCard
         onChangePress={navigateToProgramSelector}
-        name={home.workoutName || "Aktif programınız yok"}
+        name={home.workoutName}
+        isLoading={isOpeningPrograms}
       />
 
       {/* Nutrition Goals Section */}

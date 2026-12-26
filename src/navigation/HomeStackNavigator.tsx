@@ -68,7 +68,8 @@ const HomeStackNavigator = () => {
         options={{
           headerShown: false,
           presentation: "formSheet",
-          sheetAllowedDetents: [0.3, 0.5],
+          sheetAllowedDetents: "fitToContents",
+          sheetGrabberVisible: true,
         }}
       />
 

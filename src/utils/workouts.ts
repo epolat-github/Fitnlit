@@ -1,3 +1,5 @@
+import moment from "moment";
+
 import { WorkoutDay, WorkoutExercise } from "../types/workouts.type";
 
 export const isExerciseDone = (day: WorkoutDay, exerciseIndex: number) =>
@@ -54,3 +56,24 @@ export const getWorkText = ({
 /** 90 -> "1:30" */
 export const formatCountdown = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+/** Where the user is in a program, from its first day (DD.MM.YYYY). */
+export const getProgramStatus = (startDate: string, weekCount?: number) => {
+  const start = moment(startDate, "DD.MM.YYYY");
+  const dayCount = moment().startOf("day").diff(start, "days");
+
+  if (dayCount < 0) return `Başlangıç: ${start.format("D MMMM")}`;
+
+  const isOver = !!weekCount && dayCount >= weekCount * 7;
+  const week = isOver
+    ? "Süresi doldu"
+    : `${Math.floor(dayCount / 7) + 1}. hafta`;
+
+  return weekCount ? `${week} · ${weekCount} haftalık program` : week;
+};
+
+/** For a day (YYYY-MM-DD) before the start of the program. */
+export const getNotStartedText = (date: string) =>
+  moment(date).isBefore(moment(), "day")
+    ? "Program başlamamıştı"
+    : "Program henüz başlamadı";

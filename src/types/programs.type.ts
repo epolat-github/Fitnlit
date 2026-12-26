@@ -2,19 +2,15 @@ export interface ProgramCategory {
   id: number;
   name: string;
   image: string;
+  programCount: number;
 }
 
-export interface ProgramListItem {
-  id: number;
-  name: string;
-  image: string;
-}
-
-export interface ProgramDetails {
+export interface Program {
   id: number;
   name: string;
   description: string;
   image: string;
   price: number;
+  /** How many weeks it takes. */
   week: number;
 }

@@ -6,7 +6,11 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { WorkoutsStackNavigationType } from "../../../../navigation/WorkoutsStackNavigator";
 import { colors, spacing } from "../../../../theme";
 import { WorkoutDay } from "../../../../types/workouts.type";
-import { getDoneCount, isExerciseDone } from "../../../../utils/workouts";
+import {
+  getDoneCount,
+  getNotStartedText,
+  isExerciseDone,
+} from "../../../../utils/workouts";
 import ScalePressable from "../../../ScalePressable";
 
 interface ExerciseItemType {
@@ -47,7 +51,7 @@ const DayItem: React.FC<DayItemType> = (props) => {
   const doneCount = getDoneCount(day);
 
   const getSummary = () => {
-    if (day.programDay === null) return "Program başlamamıştı";
+    if (day.programDay === null) return getNotStartedText(day.date);
     if (isEmpty) return "Dinlenme günü";
     if (day.isCompleted) return "Tamamlandı";
 

@@ -15,7 +15,7 @@ import {
 } from "../types/workouts.type";
 import { loadExerciseVideo } from "../utils/exerciseVideo";
 
-const WORKOUT_PLAN_KEY = "workoutPlan";
+export const WORKOUT_PLAN_KEY = "workoutPlan";
 
 export const useWorkoutPlan = () => {
   const { token, userId } = useSessionUser();

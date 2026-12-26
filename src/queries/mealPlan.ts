@@ -12,7 +12,7 @@ import { completeMeal, getMealPlan } from "../services/meals.service";
 import { CompleteMealRequest, MealPlanResponse } from "../types/meals.type";
 import { CATALOG_CACHE } from "../utils/queryClient";
 
-const MEAL_PLAN_KEY = "mealPlan";
+export const MEAL_PLAN_KEY = "mealPlan";
 
 /**
  * Kept as long as the catalog: the answer holds the photo of every meal of the

@@ -19,6 +19,7 @@ import { useCompleteMeal, useMealPlan } from "../../../queries/mealPlan";
 import { colors, spacing } from "../../../theme";
 import { MealPlanDay, PlannedMeal } from "../../../types/meals.type";
 import { generateNutritionGoalData } from "../../../utils/nutrition";
+import { getNotStartedText } from "../../../utils/workouts";
 
 const BACKGROUND_COLOR = "#F9F9FA";
 
@@ -30,7 +31,7 @@ const sheetStyle = {
 };
 
 const getEmptyMessage = (day?: MealPlanDay) => {
-  if (day && day.programDay === null) return "Programınız henüz başlamamıştı";
+  if (day && day.programDay === null) return getNotStartedText(day.date);
 
   return "Bu gün için planlanmış öğün yok";
 };

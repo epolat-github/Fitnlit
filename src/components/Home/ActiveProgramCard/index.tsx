@@ -6,12 +6,16 @@ import Button from "../../Button";
 
 interface ActiveProgramCardProps {
   onChangePress: () => void;
+  /** Empty when the user has no program. */
   name: string;
+  /** The programs are awaited after the button was pressed. */
+  isLoading: boolean;
 }
 
 const ActiveProgramCard: React.FC<ActiveProgramCardProps> = ({
   onChangePress,
   name,
+  isLoading,
 }) => {
   return (
     <View
@@ -46,16 +50,20 @@ const ActiveProgramCard: React.FC<ActiveProgramCardProps> = ({
 
       <Text
         style={{
+          flex: 1,
+          marginRight: spacing.medium,
+          fontSize: 16,
           color: "#fff",
           fontWeight: "bold",
         }}
       >
-        {name}
+        {name || "Aktif programınız yok"}
       </Text>
 
       <Button
         onPress={onChangePress}
-        text="Değiştir"
+        isLoading={isLoading}
+        text={name ? "Değiştir" : "Seç"}
         containerStyle={{
           backgroundColor: "#fff",
           width: 100,
