@@ -23,7 +23,6 @@ import WorkoutProgress from "../../../components/Workouts/WorkoutProgress";
 import { useSnackbarContext } from "../../../context/SnackbarContext";
 import useContentSlide from "../../../hooks/useContentSlide";
 import useExercisePlayer from "../../../hooks/useExercisePlayer";
-import useFinishWorkout from "../../../hooks/useFinishWorkout";
 import useRestSound from "../../../hooks/useRestSound";
 import {
   WorkoutsStackNavigationRouteProp,
@@ -50,7 +49,6 @@ const WorkoutHelper = () => {
   const { data: home } = useHome();
   const day = useWorkoutDay(date);
   const { mutate: saveProgress } = useCompleteWorkout();
-  const { confirmFinish, isPending } = useFinishWorkout();
 
   const moves = day?.boughtProgramDetailDTOs ?? [];
   const isInProgress = !!day?.isToday && !day.isCompleted;
@@ -160,7 +158,7 @@ const WorkoutHelper = () => {
     return isInProgress
       ? {
           text: "Antrenmanı Tamamla",
-          onPress: () => confirmFinish(date, navigation.goBack),
+          onPress: () => navigation.navigate("FinishWorkout", { date }),
         }
       : { text: "Kapat", onPress: navigation.goBack };
   };
@@ -347,11 +345,7 @@ const WorkoutHelper = () => {
           </SwapText>
         </View>
 
-        <Button
-          {...getMainAction()}
-          textStyle={styles.buttonText}
-          isLoading={isPending}
-        />
+        <Button {...getMainAction()} textStyle={styles.buttonText} />
       </View>
     </SafeAreaView>
   );

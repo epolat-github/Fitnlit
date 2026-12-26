@@ -8,7 +8,6 @@ import Button from "../../../components/Button";
 import ExerciseCard from "../../../components/ExerciseCard";
 import EquipmentList from "../../../components/Workouts/EquipmentList";
 import WorkoutProgress from "../../../components/Workouts/WorkoutProgress";
-import useFinishWorkout from "../../../hooks/useFinishWorkout";
 import useHiddenBottomEdge from "../../../hooks/useHiddenBottomEdge";
 import {
   WorkoutsStackNavigationRouteProp,
@@ -31,7 +30,6 @@ const WorkoutDayDetails = () => {
   } = useRoute<WorkoutsStackNavigationRouteProp<"WorkoutDayDetails">>();
 
   const day = useWorkoutDay(date);
-  const { confirmFinish, isPending } = useFinishWorkout();
 
   useHiddenBottomEdge();
 
@@ -144,8 +142,7 @@ const WorkoutDayDetails = () => {
           text="Günü Tamamla"
           textStyle={styles.quietButtonText}
           containerStyle={styles.quietButton}
-          isLoading={isPending}
-          onPress={() => confirmFinish(date)}
+          onPress={() => navigation.navigate("FinishWorkout", { date })}
         />
       )}
     </ScrollView>

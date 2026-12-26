@@ -8,6 +8,7 @@ import { Platform } from "react-native";
 import { lightStatusBarOptions } from "./statusBarOptions";
 import ExerciseDetails from "../screens/WorkoutsScreens/ExerciseDetails";
 import ExerciseList from "../screens/WorkoutsScreens/ExerciseList";
+import FinishWorkout from "../screens/WorkoutsScreens/FinishWorkout";
 import WorkoutDayDetails from "../screens/WorkoutsScreens/WorkoutDayDetails";
 import WorkoutHelper from "../screens/WorkoutsScreens/WorkoutHelper";
 import Workouts from "../screens/WorkoutsScreens/Workouts";
@@ -28,6 +29,11 @@ export type WorkoutsStackParamList = {
   WorkoutDayDetails: {
     dayName: string;
     /** YYYY-MM-DD, a day of this week. */
+    date: string;
+  };
+  /** Asks whether the workout of today is done, over the day or the player. */
+  FinishWorkout: {
+    /** YYYY-MM-DD, only today can be completed. */
     date: string;
   };
   ExerciseList: undefined;
@@ -104,6 +110,16 @@ const WorkoutsStackNavigator = () => {
         component={WorkoutHelper}
         options={{
           presentation: "fullScreenModal",
+          headerShown: false,
+        }}
+      />
+      <WorkoutsStack.Screen
+        name="FinishWorkout"
+        component={FinishWorkout}
+        options={{
+          presentation: "formSheet",
+          sheetAllowedDetents: "fitToContents",
+          sheetGrabberVisible: true,
           headerShown: false,
         }}
       />
